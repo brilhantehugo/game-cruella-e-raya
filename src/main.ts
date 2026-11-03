@@ -8,6 +8,7 @@ import { LevelCompleteScene } from './scenes/LevelCompleteScene'
 import { PauseScene } from './scenes/PauseScene'
 import { GalleryScene } from './scenes/GalleryScene'
 import { HowToPlayScene } from './scenes/HowToPlayScene'
+import { AbilitiesScene } from './scenes/AbilitiesScene'
 import { IntroCrawlScene } from './scenes/IntroCrawlScene'
 import { CharacterSelectScene } from './scenes/CharacterSelectScene'
 import { EnemyInfoScene } from './scenes/EnemyInfoScene'
@@ -47,6 +48,7 @@ const config: Phaser.Types.Core.GameConfig = {
     PauseScene,
     GalleryScene,
     HowToPlayScene,
+    AbilitiesScene,
     IntroCrawlScene,
     CharacterSelectScene,
     EnemyInfoScene,

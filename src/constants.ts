@@ -45,6 +45,7 @@ export const KEYS = {
   PAUSE: 'PauseScene',
   GALLERY: 'GalleryScene',
   HOW_TO_PLAY: 'HowToPlayScene',
+  ABILITIES: 'AbilitiesScene',
   INTRO_CRAWL: 'IntroCrawlScene',
   CHARACTER_SELECT: 'CharacterSelectScene',
   ENEMY_INFO: 'EnemyInfoScene',
