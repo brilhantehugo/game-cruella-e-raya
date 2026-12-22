@@ -3,11 +3,13 @@ import { KEYS, PHYSICS } from '../constants'
 import { gameState } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
 import { ensureDogAnims } from './dogAnimations'
+import { DashHitTracker } from '../systems/DashHitTracker'
 
 export class Raya extends Phaser.Physics.Arcade.Sprite {
   private jumpsLeft: number = 2
   private isDashing: boolean = false
   private dashCooldown: boolean = false
+  private readonly _dashHits = new DashHitTracker()
   private wasGrounded: boolean = false
   private _coyoteUntil: number = 0
   private _jumpBufferUntil: number = 0
@@ -142,6 +144,7 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
 
     this.isDashing = true
     this.dashCooldown = true
+    this._dashHits.reset()   // novo dash: cada inimigo pode ser atingido 1× de novo
     this.play('raya-run', true)
     this.setVelocityX(dir * PHYSICS.DASH_VELOCITY)
     this.setVelocityY(0)
@@ -159,4 +162,13 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
   }
 
   getIsDashing(): boolean { return this.isDashing }
+
+  /**
+   * Registra um acerto de dash num alvo. Devolve `true` apenas no primeiro
+   * contato deste dash (deve aplicar dano); `false` nos frames seguintes de
+   * overlap. Evita que o dash aplique dano a cada frame (bug dos bosses).
+   */
+  tryRegisterDashHit(target: unknown): boolean {
+    return this._dashHits.register(target)
+  }
 }

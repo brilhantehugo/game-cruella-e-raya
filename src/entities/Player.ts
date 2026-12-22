@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { PHYSICS, SWAP_COLORS } from '../constants'
-import { gameState } from '../GameState'
+import { gameState, IFRAME_MS } from '../GameState'
 import { Raya } from './Raya'
 import { Cruella } from './Cruella'
 import { Enemy } from './Enemy'
@@ -157,20 +157,34 @@ export class Player {
   takeDamage(): void {
     const now = this.scene.time.now
     const heartLost = gameState.takeDamage(now)
-    if (heartLost) {
-      cameraShake(this.scene, 200, 0.01)
-    }
+    // Só dispara feedback quando este hit realmente registrou (perda de coração
+    // OU absorção pelo laço — ambos setam lastHitAt=now). Durante i-frames,
+    // takeDamage() retorna sem alterar lastHitAt → evita re-disparar o blink.
+    const registeredHit = gameState.lastHitAt === now
+    if (!registeredHit) return
+
+    if (heartLost) cameraShake(this.scene, 200, 0.01)
+
     const sprite = this.active   // capture once — this.active is a live getter
+    this.scene.tweens.killTweensOf(sprite)
+
+    // Flash vermelho curto no impacto, depois blink pela duração exata dos
+    // i-frames (IFRAME_MS) — começa já e termina quando a invulnerabilidade acaba.
+    const FLASH_MS = 120
     sprite.setTint(0xff0000)
-    this.scene.time.delayedCall(300, () => {
-      sprite.clearTint()
-      this.scene.tweens.killTweensOf(sprite)
+    this.scene.time.delayedCall(FLASH_MS, () => { if (sprite.active) sprite.clearTint() })
+
+    const BLINK_HALF = 150                          // duração de meio ciclo (ida/volta)
+    const blinkMs = Math.max(0, IFRAME_MS - FLASH_MS)
+    const repeat = Math.max(0, Math.round(blinkMs / (BLINK_HALF * 2)) - 1)
+    this.scene.time.delayedCall(FLASH_MS, () => {
+      if (!sprite.active) return
       this.scene.tweens.add({
         targets: sprite,
         alpha: 0.3,
-        duration: 150,
+        duration: BLINK_HALF,
         yoyo: true,
-        repeat: 5,
+        repeat,
         ease: 'Linear',
         onComplete: () => { sprite.setAlpha(sprite === this.active ? 1 : 0.35) },
       })

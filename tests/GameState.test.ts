@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { GameState, gameState } from '../src/GameState'
+import { GameState, gameState, IFRAME_MS } from '../src/GameState'
 import { POWER_UP_DURATION } from '../src/constants'
 
 describe('GameState', () => {
@@ -42,6 +42,17 @@ describe('GameState', () => {
     expect(lost).toBe(false)
     expect(state.hearts).toBe(3)
     expect(state.equippedAccessory).toBeNull()
+  })
+
+  it('i-frames duram exatamente IFRAME_MS (lógica e blink usam a mesma fonte)', () => {
+    expect(IFRAME_MS).toBe(1200)
+    const t0 = 1000                                       // base > 0 (lastHitAt=0 é sentinela)
+    state.takeDamage(t0)                                  // perde 1º coração
+    expect(state.hearts).toBe(2)
+    expect(state.takeDamage(t0 + IFRAME_MS - 1)).toBe(false) // ainda invulnerável
+    expect(state.hearts).toBe(2)
+    expect(state.takeDamage(t0 + IFRAME_MS)).toBe(true)      // janela expirou → leva dano
+    expect(state.hearts).toBe(1)
   })
 
   it('isDead retorna true com 0 corações', () => {

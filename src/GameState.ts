@@ -1,5 +1,9 @@
 import { PHYSICS, POWER_UP_DURATION } from './constants'
 
+/** Duração da invulnerabilidade após tomar dano (ms). Fonte única para a
+ *  lógica de i-frames (GameState) e para o blink visual (Player). */
+export const IFRAME_MS = 1200
+
 export type DogType = 'raya' | 'cruella'
 export type AccessoryType = 'laco' | 'coleira' | 'chapeu' | 'bandana' | null
 
@@ -46,7 +50,7 @@ export class GameState {
   }
 
   takeDamage(now: number): boolean {
-    if (this.lastHitAt > 0 && now - this.lastHitAt < 1200) return false  // invincibility frames
+    if (this.lastHitAt > 0 && now - this.lastHitAt < IFRAME_MS) return false  // invincibility frames
     if (this.equippedAccessory === 'laco') {
       this.equippedAccessory = null
       this.lastHitAt = now

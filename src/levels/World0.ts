@@ -48,7 +48,7 @@ export const LEVEL_0_1: LevelData = {
   checkpointX: 1536, checkpointY: 380,
   miniBoss: {
     triggerX:      2400,   // ~78% do mapa — boss como guardião da casa
-    spawnX:        2640,
+    spawnX:        2592,   // num vão aberto (balcões da arena removidos abaixo)
     spawnY:        352,
     leftBarrierX:  2176,
     rightBarrierX: 3008,
@@ -58,14 +58,14 @@ export const LEVEL_0_1: LevelData = {
     { type: 'hannah',  x: 1200, y: HUMAN_SPAWN_Y },
     { type: 'hugo',    x: 1650, y: HUMAN_SPAWN_Y },
     { type: 'hannah',  x: 2100, y: HUMAN_SPAWN_Y },
-    { type: 'hugo',    x: 2500, y: HUMAN_SPAWN_Y },
+    { type: 'hugo',    x: 2420, y: HUMAN_SPAWN_Y },
     { type: 'hannah',  x: 2800, y: HUMAN_SPAWN_Y },
-    { type: 'zelador', x: 2950, y: HUMAN_SPAWN_Y },
+    { type: 'zelador', x: 3000, y: HUMAN_SPAWN_Y },
   ],
   items: [
     { type: 'bone',           x: 160,  y: 380 },
     { type: 'bone',           x: 400,  y: 380 },
-    { type: 'petisco',        x: 650,  y: 380 },
+    { type: 'petisco',        x: 560,  y: 380 },
     { type: 'bone',           x: 850,  y: 380 },
     { type: 'surprise_block', x: 1000, y: 310 },
     { type: 'laco',           x: 1200, y: 380 },
@@ -76,7 +76,7 @@ export const LEVEL_0_1: LevelData = {
     { type: 'petisco',        x: 2250, y: 380 },
     { type: 'surprise_block', x: 2400, y: 310 },
     { type: 'bone',           x: 2600, y: 380 },
-    { type: 'laco',           x: 2750, y: 380 },
+    { type: 'laco',           x: 2820, y: 380 },
     { type: 'bone',           x: 2900, y: 380 },
   ],
   goldenBones: [
@@ -105,13 +105,13 @@ export const LEVEL_0_1: LevelData = {
     { type: 'cadeira',   x: 1850, y: G },
     { type: 'mesa',      x: 2050, y: G },
     { type: 'estante',   x: 2270, y: G },
-    { type: 'balcao',    x: 2500, y: G, blocking: true },
-    { type: 'balcao',    x: 2720, y: G, blocking: true },
+    // Arena do mini-boss aberta: balcões em 2500/2720 removidos para o jogador
+    // ter espaço de luta (o boss como guardião em spawnX 2592).
     { type: 'balcao',    x: 2950, y: G, blocking: true },
-    { type: 'planta',  x: 530,  y: G },
+    { type: 'vaso',    x: 530,  y: G },   // era 'planta' (exterior) em cena interna
     { type: 'tapete',  x: 800,  y: G },
     { type: 'quadro',  x: 1000, y: G - 80 },
-    { type: 'planta',  x: 1630, y: G },
+    { type: 'vaso',    x: 1630, y: G },   // era 'planta' (exterior) em cena interna
     { type: 'quadro',  x: 2160, y: G - 80 },
     { type: 'tapete',  x: 2380, y: G },
   ],
@@ -121,7 +121,7 @@ export const LEVEL_0_1: LevelData = {
     { x: 2720, y: 304, width: 96, axis: 'x', range: 120, speed: 70 },
   ],
   hazards: [
-    { type: 'spike', x: 640, y: 408, width: 64 },
+    { type: 'spike', x: 480, y: 408, width: 64 },  // movido de 640 (estava escondido atrás do balcão@650)
   ],
 }
 

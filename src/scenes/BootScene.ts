@@ -7,12 +7,11 @@ export class BootScene extends Phaser.Scene {
   constructor() { super(KEYS.BOOT) }
 
   preload(): void {
-    // Erros de carregamento de áudio são silenciados — jogo funciona sem BGM
+    // Sprites ausentes (aspirador/drone/etc.) caem em fallback procedural — silencia o erro.
     this.load.on('loaderror', () => { /* arquivo ausente: continua (sprites usam fallback procedural) */ })
-    this.load.audio(KEYS.BGM_MENU,    'audio/bgm_menu.mp3')
-    this.load.audio(KEYS.BGM_WORLD1,  'audio/bgm_world1.mp3')
-    this.load.audio(KEYS.BGM_BOSS,    'audio/bgm_boss.mp3')
-    this.load.audio(KEYS.BGM_FANFARE, 'audio/bgm_fanfare.mp3')
+    // NB: a BGM é 100% sintetizada em runtime (SoundManager.playProceduralBgm).
+    // Não há arquivos de áudio no projeto — cargas de MP3 inexistentes foram removidas
+    // (geravam erros de decode no console).
 
     // Spritesheets PNG gerados pelo Pixel Lab (substituem _makePixelSprite)
     this.load.spritesheet(KEYS.RAYA,          'sprites/raya.png',          { frameWidth: 48, frameHeight: 48 })
@@ -321,6 +320,16 @@ export class BootScene extends Phaser.Scene {
     g.fillStyle(0xffffcc); g.fillEllipse(24, 11, 8, 5)                // brilho central
     g.fillStyle(0x333344); g.fillRect(20, 8, 8, 4)                    // carcaca lampada
     gen(KEYS.POSTE, 38, 74)
+
+    // PLACA: placa de rua (sinal sobre poste) — usada em World1/World2
+    clr()
+    g.fillStyle(0x556070); g.fillRect(18, 22, 4, 52)                  // poste
+    g.fillStyle(0x444c58); g.fillRect(14, 70, 12, 4)                  // base
+    g.fillStyle(0x2a6fb0); g.fillRect(2, 4, 36, 20)                   // placa (fundo azul)
+    g.fillStyle(0x1e5590); g.fillRect(2, 4, 36, 4)                    // topo mais escuro
+    g.lineStyle(2, 0xffffff); g.strokeRect(3, 5, 34, 18)             // borda branca
+    g.fillStyle(0xffffff); g.fillRect(8, 12, 24, 3); g.fillRect(8, 17, 16, 3) // "texto"
+    gen(KEYS.PLACA, 40, 74)
 
     // ── DECORAÇÕES — APARTAMENTO ──────────────────────────────────────────
     // CADEIRA: cadeira simples de sala
