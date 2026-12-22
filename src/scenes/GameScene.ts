@@ -323,7 +323,11 @@ export class GameScene extends Phaser.Scene {
   }
 
   private _spawnEnemies(): void {
-    this.enemyGroup = this.physics.add.group()
+    // collideWorldBounds:true é OBRIGATÓRIO — sem ele, o default da Arcade Group
+    // (setCollideWorldBounds:false) sobrescreve o `true` do construtor de Enemy ao
+    // chamar group.add(), e inimigos sem chão à frente (ex.: humanos em borda) caem
+    // para fora da tela pelo fundo do mundo. Mantém o limite inferior do mundo ativo.
+    this.enemyGroup = this.physics.add.group({ collideWorldBounds: true })
     const builder = new LevelBuilder(this)
     const worldId = gameState.currentLevel.split('-')[0]
     this._currentDiff = WORLD_DIFFICULTY[worldId] ?? WORLD_DIFFICULTY['0']

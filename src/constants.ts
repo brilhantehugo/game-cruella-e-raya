@@ -45,6 +45,7 @@ export const KEYS = {
   PAUSE: 'PauseScene',
   GALLERY: 'GalleryScene',
   HOW_TO_PLAY: 'HowToPlayScene',
+  ABILITIES: 'AbilitiesScene',
   INTRO_CRAWL: 'IntroCrawlScene',
   CHARACTER_SELECT: 'CharacterSelectScene',
   ENEMY_INFO: 'EnemyInfoScene',
@@ -90,6 +91,7 @@ export const KEYS = {
   FLOREIRA:  'floreira',
   OUTDOOR:   'outdoor',
   BUEIRO:    'bueiro',
+  PLACA:     'placa',
   // inimigos world-0
   ASPIRADOR: 'aspirador',
   // NPCs world-0
@@ -144,11 +146,7 @@ export const KEYS = {
   PORTEIRO:       'porteiro',
   SEGURANCA_MOTO: 'seguranca_moto',
   CHAVE:        'chave',
-  // áudio BGM
-  BGM_MENU:    'bgm_menu',
-  BGM_WORLD1:  'bgm_world1',
-  BGM_BOSS:    'bgm_boss',
-  BGM_FANFARE: 'bgm_fanfare',
+  // NB: não há chaves de áudio — a BGM é sintetizada em runtime (SoundManager).
 } as const
 
 export const PHYSICS = {

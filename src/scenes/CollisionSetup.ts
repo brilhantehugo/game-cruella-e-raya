@@ -64,6 +64,11 @@ export class CollisionSetup {
         const pBody = (ps as Phaser.Physics.Arcade.Sprite).body as Phaser.Physics.Arcade.Body
         const eBody = e.body as Phaser.Physics.Arcade.Body
 
+        // Raya em dash: o acerto é tratado pelo overlap dedicado de dash (abaixo).
+        // Sem este guard, como o dash zera velocityY (não conta como stomp), o
+        // contato cairia em player.takeDamage() — a Raya se machucava ao dashar.
+        if (ps === scene.player.raya && scene.player.raya.getIsDashing()) return
+
         // Stomp / NPC push — decisão delegada ao CombatResolver
         const stompResult = resolveStompHit({
           velocityY: pBody.velocity.y,
@@ -208,6 +213,8 @@ export class CollisionSetup {
     scene.physics.add.overlap(scene.player.raya, scene.enemyGroup, (_r, enemy) => {
       const e = enemy as Enemy
       if (!scene.player.raya.getIsDashing()) return
+      // Um acerto por inimigo por dash (o overlap dispara a cada frame).
+      if (!scene.player.raya.tryRegisterDashHit(e)) return
       const countered = e.tryCounter('raya', 'dash')
       e.takeDamage(1)
       const result = resolveDashHit({ hpAfterDamage: e.hp, countered })

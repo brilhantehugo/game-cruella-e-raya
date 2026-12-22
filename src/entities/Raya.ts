@@ -2,11 +2,14 @@ import Phaser from 'phaser'
 import { KEYS, PHYSICS } from '../constants'
 import { gameState } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
+import { ensureDogAnims } from './dogAnimations'
+import { DashHitTracker } from '../systems/DashHitTracker'
 
 export class Raya extends Phaser.Physics.Arcade.Sprite {
   private jumpsLeft: number = 2
   private isDashing: boolean = false
   private dashCooldown: boolean = false
+  private readonly _dashHits = new DashHitTracker()
   private wasGrounded: boolean = false
   private _coyoteUntil: number = 0
   private _jumpBufferUntil: number = 0
@@ -32,15 +35,7 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
     // Frame map (PNG spritesheet 544×32, 17 frames × 32px):
     //   idle  → 0–1  | walk → 2–5  | run  → 6–9
     //   jump  → 10–11| bark → 12–13| stun → 14 | death → 15–16
-    if (!scene.anims.exists('raya-idle')) {
-      scene.anims.create({ key: 'raya-idle',  frames: scene.anims.generateFrameNumbers(KEYS.RAYA, { frames: [0, 1] }),          frameRate: 2,  repeat: -1 })
-      scene.anims.create({ key: 'raya-walk',  frames: scene.anims.generateFrameNumbers(KEYS.RAYA, { frames: [2, 3, 4, 5] }),    frameRate: 8,  repeat: -1 })
-      scene.anims.create({ key: 'raya-run',   frames: scene.anims.generateFrameNumbers(KEYS.RAYA, { frames: [6, 7, 8, 9] }),    frameRate: 12, repeat: -1 })
-      scene.anims.create({ key: 'raya-jump',  frames: scene.anims.generateFrameNumbers(KEYS.RAYA, { frames: [10, 11] }),        frameRate: 6,  repeat: -1 })
-      scene.anims.create({ key: 'raya-bark',  frames: scene.anims.generateFrameNumbers(KEYS.RAYA, { frames: [12, 13] }),        frameRate: 6,  repeat: -1 })
-      scene.anims.create({ key: 'raya-stun',  frames: scene.anims.generateFrameNumbers(KEYS.RAYA, { frames: [14] }),            frameRate: 1,  repeat: -1 })
-      scene.anims.create({ key: 'raya-death', frames: scene.anims.generateFrameNumbers(KEYS.RAYA, { frames: [15, 16] }),        frameRate: 4,  repeat: 0  })
-    }
+    ensureDogAnims(scene)
     this.play('raya-idle')
   }
 
@@ -149,6 +144,7 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
 
     this.isDashing = true
     this.dashCooldown = true
+    this._dashHits.reset()   // novo dash: cada inimigo pode ser atingido 1× de novo
     this.play('raya-run', true)
     this.setVelocityX(dir * PHYSICS.DASH_VELOCITY)
     this.setVelocityY(0)
@@ -166,4 +162,13 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
   }
 
   getIsDashing(): boolean { return this.isDashing }
+
+  /**
+   * Registra um acerto de dash num alvo. Devolve `true` apenas no primeiro
+   * contato deste dash (deve aplicar dano); `false` nos frames seguintes de
+   * overlap. Evita que o dash aplique dano a cada frame (bug dos bosses).
+   */
+  tryRegisterDashHit(target: unknown): boolean {
+    return this._dashHits.register(target)
+  }
 }

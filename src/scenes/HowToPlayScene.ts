@@ -102,6 +102,11 @@ export class HowToPlayScene extends Phaser.Scene {
     line('★★☆  Pontuação ≥ 200')
     line('★★★  Pontuação ≥ 500')
 
+    // ── Abilities link ─────────────────────────────────────────────────────
+    const abilitiesLink = this.add.text(cx, GAME_HEIGHT - 40, '[ A — VER HABILIDADES ↗ ]', {
+      fontSize: '14px', color: '#ff8fb0', fontStyle: 'bold',
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true })
+
     // ── Back button ──────────────────────────────────────────────────────
     const backBtn = this.add.text(cx, GAME_HEIGHT - 16, '[ ESC / BACKSPACE — VOLTAR ]', {
       fontSize: '13px', color: '#ffffff', fontStyle: 'bold',
@@ -109,14 +114,18 @@ export class HowToPlayScene extends Phaser.Scene {
     this.tweens.add({ targets: backBtn, alpha: 0.35, duration: 750, yoyo: true, repeat: -1 })
 
     const goBack = () => { this.scene.start(KEYS.MENU) }
+    const goAbilities = () => { this.scene.start(KEYS.ABILITIES, { from: KEYS.HOW_TO_PLAY }) }
     const kb = this.input.keyboard!
     kb.on('keydown-BACKSPACE', goBack)
     kb.on('keydown-ESC', goBack)
+    kb.on('keydown-A', goAbilities)
     backBtn.on('pointerdown', goBack)
+    abilitiesLink.on('pointerdown', goAbilities)
 
     this.events.once('shutdown', () => {
       kb.off('keydown-BACKSPACE', goBack)
       kb.off('keydown-ESC', goBack)
+      kb.off('keydown-A', goAbilities)
       SoundManager.stopBgm()
     })
 

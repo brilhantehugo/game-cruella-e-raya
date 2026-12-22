@@ -24,10 +24,14 @@ function countDecorations(levelId: string, levels: Record<string, any>): number 
 // World 0 — Apartamento: quadro, planta, tapete
 // ---------------------------------------------------------------------------
 
-describe('World0 apartamento — tem quadro, planta e tapete', () => {
+describe('World0 apartamento — tem quadro, vegetação e tapete', () => {
   for (const id of ['0-1', '0-2', '0-boss']) {
-    it(`${id} tem planta`, () => {
-      expect(hasType(id, WORLD0_LEVELS, 'planta')).toBe(true)
+    it(`${id} tem vegetação (vaso de interior ou planta)`, () => {
+      // Cenas internas devem usar vegetação de interior ('vaso'); 'planta' (prop
+      // de exterior) foi removida de 0-1 por quebrar a imersão. Aceita qualquer
+      // uma para tolerar a troca gradual nas demais fases internas.
+      const hasGreenery = hasType(id, WORLD0_LEVELS, 'vaso') || hasType(id, WORLD0_LEVELS, 'planta')
+      expect(hasGreenery).toBe(true)
     })
     it(`${id} tem quadro`, () => {
       expect(hasType(id, WORLD0_LEVELS, 'quadro')).toBe(true)

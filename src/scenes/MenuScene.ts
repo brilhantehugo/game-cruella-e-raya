@@ -161,30 +161,34 @@ export class MenuScene extends Phaser.Scene {
     this.tweens.add({ targets: playBtn, alpha: 0.2, duration: 600, yoyo: true, repeat: -1 })
 
     // ── Other buttons ───────────────────────────────────────────────────
-    const galBtn = this.add.text(GAME_WIDTH / 2, 318, '[ G — GALERIA DE OSSOS ]', {
-      fontSize: '18px', color: '#88ccff',
+    const galBtn = this.add.text(GAME_WIDTH / 2, 312, '[ G — GALERIA DE OSSOS ]', {
+      fontSize: '16px', color: '#88ccff',
     }).setOrigin(0.5).setInteractive()
 
-    const howBtn = this.add.text(GAME_WIDTH / 2, 354, '[ H — COMO JOGAR ]', {
-      fontSize: '18px', color: '#88ffaa',
+    const howBtn = this.add.text(GAME_WIDTH / 2, 335, '[ H — COMO JOGAR ]', {
+      fontSize: '16px', color: '#88ffaa',
     }).setOrigin(0.5).setInteractive()
 
-    const enemyBtn = this.add.text(GAME_WIDTH / 2, 389, '[ I — PERSONAGENS ]', {
-      fontSize: '16px', color: '#ffaa55',
+    const abilitiesBtn = this.add.text(GAME_WIDTH / 2, 358, '[ A — HABILIDADES ]', {
+      fontSize: '16px', color: '#ff8fb0',
+    }).setOrigin(0.5).setInteractive({ useHandCursor: true })
+
+    const enemyBtn = this.add.text(GAME_WIDTH / 2, 381, '[ I — PERSONAGENS ]', {
+      fontSize: '15px', color: '#ffaa55',
     }).setOrigin(0.5).setInteractive()
 
-    const profileBtn = this.add.text(GAME_WIDTH / 2, 415, '[ P — TROCAR PERFIL ]', {
+    const profileBtn = this.add.text(GAME_WIDTH / 2, 404, '[ P — TROCAR PERFIL ]', {
       fontSize: '14px', color: '#7766aa',
     }).setOrigin(0.5).setInteractive()
 
-    const achievBtn = this.add.text(GAME_WIDTH / 2, 432, '[ C — 🏆 CONQUISTAS ]', {
+    const achievBtn = this.add.text(GAME_WIDTH / 2, 427, '[ C — 🏆 CONQUISTAS ]', {
       fontSize: '13px', color: '#ffa040',
     }).setOrigin(0.5).setInteractive({ useHandCursor: true })
 
     // ── Settings overlay ────────────────────────────────────────────────
     const settingsOverlay = new SettingsOverlay(this)
 
-    const settingsBtn = this.add.text(GAME_WIDTH / 2, 449, '[ S — CONFIGURAÇÕES ]', {
+    const settingsBtn = this.add.text(GAME_WIDTH / 2, 450, '[ S — CONFIGURAÇÕES ]', {
       fontSize: '13px', color: '#cccccc',
     }).setOrigin(0.5).setInteractive({ useHandCursor: true })
     settingsBtn.on('pointerdown', () => settingsOverlay.show())
@@ -193,6 +197,7 @@ export class MenuScene extends Phaser.Scene {
     const startGame   = () => { this.scene.start(KEYS.INTRO_CRAWL) }
     const goGallery   = () => { this.scene.start(KEYS.GALLERY) }
     const goHowToPlay = () => { this.scene.start(KEYS.HOW_TO_PLAY) }
+    const goAbilities = () => { this.scene.start(KEYS.ABILITIES, { from: KEYS.MENU }) }
     const goEnemies   = () => { this.scene.start(KEYS.ENEMY_INFO) }
     const goProfile       = () => { this.scene.start(KEYS.PROFILE_SELECT) }
     const goAchievements  = () => { this.scene.start('AchievementsScene') }
@@ -208,6 +213,7 @@ export class MenuScene extends Phaser.Scene {
     kb.on('keydown-ENTER', startGame)
     kb.on('keydown-G', goGallery)
     kb.on('keydown-H', goHowToPlay)
+    kb.on('keydown-A', goAbilities)
     kb.on('keydown-I', goEnemies)
     kb.on('keydown-P', goProfile)
     kb.on('keydown-C', goAchievements)
@@ -217,6 +223,7 @@ export class MenuScene extends Phaser.Scene {
     playBtn.on('pointerdown', startGame)
     galBtn.on('pointerdown', goGallery)
     howBtn.on('pointerdown', goHowToPlay)
+    abilitiesBtn.on('pointerdown', goAbilities)
     enemyBtn.on('pointerdown', goEnemies)
     profileBtn.on('pointerdown', goProfile)
     achievBtn.on('pointerdown', goAchievements)
@@ -225,6 +232,7 @@ export class MenuScene extends Phaser.Scene {
       kb.off('keydown-ENTER', startGame)
       kb.off('keydown-G', goGallery)
       kb.off('keydown-H', goHowToPlay)
+      kb.off('keydown-A', goAbilities)
       kb.off('keydown-I', goEnemies)
       kb.off('keydown-P', goProfile)
       kb.off('keydown-C', goAchievements)
