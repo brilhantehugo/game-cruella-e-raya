@@ -41,6 +41,7 @@ const Phaser = {
   },
   GameObjects: {
     Graphics: FakeSprite,
+    Container: FakeSprite,
   },
 }
 

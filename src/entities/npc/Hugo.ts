@@ -14,6 +14,6 @@ export class Hugo extends HumanEnemy {
       cooldownDuration: 1200,
       hearingRadius: 120,
       patrolRange: 180,
-    })
+    }, 'hugo')
   }
 }

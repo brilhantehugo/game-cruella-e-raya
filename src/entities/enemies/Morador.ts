@@ -18,7 +18,7 @@ export class Morador extends HumanEnemy {
       patrolRange: 160,
     }
 
-    super(scene, x, y, KEYS.MORADOR, config)
+    super(scene, x, y, KEYS.MORADOR, config, 'morador')
     this.setTint(0xffeecc)
   }
 }

@@ -19,6 +19,6 @@ export class Zelador extends HumanEnemy {
       patrolRange: 220,
     };
 
-    super(scene, x, y, KEYS.ZELADOR, config);
+    super(scene, x, y, KEYS.ZELADOR, config, 'zelador');
   }
 }

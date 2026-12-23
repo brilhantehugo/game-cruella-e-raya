@@ -21,7 +21,7 @@ export class Porteiro extends HumanEnemy {
       hearingRadius:     80,
       patrolRange:        0,
     }
-    super(scene, x, y, KEYS.PORTEIRO, config)
+    super(scene, x, y, KEYS.PORTEIRO, config, 'porteiro')
     this.setTint(0x667755)
   }
 
@@ -66,7 +66,10 @@ export class Porteiro extends HumanEnemy {
       config:           this._config,
       reachedLastKnown: false,   // static — never searches
     })
-    if (next) this._sm.transition(next)
+    if (next) {
+      if (next === 'DETECT') this._speak()
+      this._sm.transition(next)
+    }
 
     // Override attack: throw key instead of grabPlayer
     if (this._sm.state === 'ATTACK' && !this._hasThrown) {
@@ -85,6 +88,7 @@ export class Porteiro extends HumanEnemy {
       })
     }
 
+    this._updateBubble()
     this.setFlipX(this.direction === -1)
   }
 }

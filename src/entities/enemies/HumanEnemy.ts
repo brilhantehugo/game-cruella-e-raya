@@ -8,20 +8,26 @@ import {
   isInCone,
   type HumanConfig,
 } from './EnemyStateMachine'
+import { SpeechBubble } from '../../ui/SpeechBubble'
+import { pickHumanLine, canSpeak, type HumanLineType, type DogName } from './humanLines'
+import { gameState } from '../../GameState'
 
 export { HumanConfig }
+export type { HumanLineType }
 
 export abstract class HumanEnemy extends Enemy {
   override readonly isNPC = true
 
   protected _sm: EnemyStateMachine
   protected _config: HumanConfig
+  protected readonly _lineType: HumanLineType
   protected _playerX: number = 0
   protected _playerY: number = 0
 
   private _patrolLeft: number
   private _patrolRight: number
-  private _detectIcon: Phaser.GameObjects.Text | null = null
+  private _bubble: SpeechBubble | null = null
+  private _lastSpokenAt: number | null = null
   private _attackPhase: 'none' | 'telegraph' | 'hit' = 'none'
   private _attackTimer: number = 0
   private _groundLayer: Phaser.Physics.Arcade.StaticGroup | null = null
@@ -31,9 +37,11 @@ export abstract class HumanEnemy extends Enemy {
     x: number, y: number,
     texture: string,
     config: HumanConfig,
+    lineType: HumanLineType,
   ) {
     super(scene, x, y, texture, 999, config.patrolSpeed)
     this._config = config
+    this._lineType = lineType
     this._sm = new EnemyStateMachine(() => this.scene.time.now)
     this._patrolLeft  = x - config.patrolRange
     this._patrolRight = x + config.patrolRange
@@ -70,7 +78,7 @@ export abstract class HumanEnemy extends Enemy {
     const next = onBarkHeardNextState(this._sm.state, dist, this._config)
     if (next) {
       this._sm.transition(next)
-      if (next === 'DETECT') this._showDetectIcon()
+      if (next === 'DETECT') this._speak()
     }
   }
 
@@ -97,7 +105,6 @@ export abstract class HumanEnemy extends Enemy {
 
     // DETECT → PATROL fallback if player exits cone before 500ms
     if (this._sm.state === 'DETECT' && !inCone) {
-      this._hideDetectIcon()
       this._sm.transition('PATROL')
     }
 
@@ -111,8 +118,7 @@ export abstract class HumanEnemy extends Enemy {
     })
 
     if (next) {
-      if (next === 'DETECT') this._showDetectIcon()
-      else this._hideDetectIcon()
+      if (next === 'DETECT') this._speak()
       this._sm.transition(next)
     }
 
@@ -125,6 +131,7 @@ export abstract class HumanEnemy extends Enemy {
       case 'COOLDOWN': this._doCooldown(body); break
     }
 
+    this._updateBubble()
     this.setFlipX(this.direction === -1)
   }
 
@@ -228,21 +235,26 @@ export abstract class HumanEnemy extends Enemy {
     )
   }
 
-  private _showDetectIcon(): void {
-    if (this._detectIcon) return
-    this._detectIcon = this.scene.add.text(this.x, this.y - 38, '!', {
-      fontSize: '20px', color: '#ffff00',
-      stroke: '#000000', strokeThickness: 3,
-    }).setDepth(10)
-    this.scene.tweens.add({
-      targets: this._detectIcon,
-      y: this._detectIcon.y - 6,
-      duration: 200, yoyo: true, repeat: -1,
-    })
+  /** Ao avistar/ouvir a cachorra: exibe um balão de fala do tipo deste humano (substitui o antigo "!"). */
+  protected _speak(): void {
+    const now = this.scene.time.now
+    if (!canSpeak(this._lastSpokenAt, now)) return
+    const name: DogName = gameState.activeDog === 'cruella' ? 'Cruella' : 'Raya'
+    const line = pickHumanLine(this._lineType, name)
+    if (!line) return  // tipo sem pool → sem balão (fallback seguro)
+    if (this._bubble?.active) this._bubble.destroy()
+    this._bubble = new SpeechBubble(this.scene, this.x, this.y - 44, line)
+    this._lastSpokenAt = now
   }
 
-  private _hideDetectIcon(): void {
-    if (this._detectIcon?.active) this._detectIcon.destroy()
-    this._detectIcon = null
+  /** Mantém o balão seguindo o X do humano enquanto visível. Chamar a cada frame. */
+  protected _updateBubble(): void {
+    if (this._bubble?.active) this._bubble.follow(this.x)
+  }
+
+  override destroy(fromScene?: boolean): void {
+    if (this._bubble?.active) this._bubble.destroy()
+    this._bubble = null
+    super.destroy(fromScene)
   }
 }
