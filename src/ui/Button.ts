@@ -16,6 +16,7 @@ const PADDING_Y = 8
 const RADIUS = 8
 const SHADOW_OFFSET = 3
 const TWEEN_MS = 80
+const MIN_LABEL_SCALE = 0.7 // abaixo disso o texto fica ilegível
 
 export class Button extends Phaser.GameObjects.Container {
   private readonly variant: ButtonVariant
@@ -35,6 +36,12 @@ export class Button extends Phaser.GameObjects.Container {
     const { text: color } = buttonColors(this.variant, this.visualState)
     this.label = scene.add.text(0, 0, label, textStyle(TYPE.button, { color })).setOrigin(0.5)
     this.add([this.panel, this.label])
+
+    // Largura fixa: encolhe o label (nunca amplia) para caber dentro do painel.
+    if (opts.width !== undefined) {
+      const available = opts.width - PADDING_X * 2
+      this.label.setScale(Math.max(MIN_LABEL_SCALE, Math.min(1, available / this.label.width)))
+    }
 
     this.setSize(opts.width ?? this.label.width + PADDING_X * 2, this.label.height + PADDING_Y * 2)
     this.setInteractive({ useHandCursor: true })
