@@ -5,6 +5,13 @@ import { profileManager, LevelRecord, ProfileManager } from '../storage/ProfileM
 import { SoundManager } from '../audio/SoundManager'
 import { ALL_LEVELS } from '../levels'
 import { maxLevelScore, levelsWithGoldenBones } from '../systems/LevelScoring'
+import { Button } from '../ui/Button'
+import { SceneTransition } from '../ui/SceneTransition'
+import { COLORS } from '../ui/theme'
+import { FONTS, TYPE, textStyle } from '../ui/typography'
+
+// Converte um token '#rrggbb' do tema para fills de Graphics.
+const toNum = (hex: string): number => Phaser.Display.Color.HexStringToColor(hex).color
 
 interface LevelCompleteData {
   score:         number
@@ -40,7 +47,7 @@ export class LevelCompleteScene extends Phaser.Scene {
 
     const cx = GAME_WIDTH / 2
 
-    this.cameras.main.setBackgroundColor('#001a00')
+    this.cameras.main.setBackgroundColor(COLORS.bgWin)
 
     // ── Confetti particles ─────────────────────────────────────────────
     type Conf = { x: number; y: number; vx: number; vy: number; col: number; r: number; rot: number; rotV: number }
@@ -83,36 +90,36 @@ export class LevelCompleteScene extends Phaser.Scene {
     })
 
     // ── Título ────────────────────────────────────────────────────────
-    const titleTxt = this.add.text(cx, 46, 'FASE CONCLUÍDA! 🏠', {
-      fontSize: '36px', color: '#ffff00', fontStyle: 'bold',
-      stroke: '#005500', strokeThickness: 4,
-    }).setOrigin(0.5).setScale(0.4)
+    const titleTxt = this.add.text(cx, 46, 'FASE CONCLUÍDA! 🏠', textStyle(TYPE.title, {
+      fontSize: '36px', color: COLORS.gold,
+      stroke: COLORS.bgDark, strokeThickness: 4,
+    })).setOrigin(0.5).setScale(0.4)
     this.tweens.add({ targets: titleTxt, scaleX: 1, scaleY: 1, duration: 400, ease: 'Back.easeOut' })
 
-    this.add.text(cx, 82, `${levelId}`, {
-      fontSize: '13px', color: '#44ff88',
-    }).setOrigin(0.5)
+    this.add.text(cx, 82, `${levelId}`,
+      textStyle(TYPE.small, { color: COLORS.success })).setOrigin(0.5)
 
     // ── Medalha animada ───────────────────────────────────────────────
     const medalMap: Record<string, string> = { gold: '🥇', silver: '🥈', bronze: '🥉' }
     const medalNameMap: Record<string, string> = { gold: 'MEDALHA DE OURO', silver: 'MEDALHA DE PRATA', bronze: 'MEDALHA DE BRONZE' }
+    const gold = Phaser.Display.Color.HexStringToColor(COLORS.gold)
     const medalTxt = this.add.text(cx, 130, medal ? medalMap[medal] : '🏅', {
-      fontSize: '52px',
+      fontFamily: FONTS.main, fontSize: '52px',
     }).setOrigin(0.5).setScale(0).setAlpha(0)
 
     this.tweens.add({
       targets: medalTxt, scaleX: 1, scaleY: 1, alpha: 1,
       delay: 300, duration: 500, ease: 'Back.easeOut',
       onComplete: () => {
-        this.cameras.main.flash(120, 255, 215, 0, false)
+        this.cameras.main.flash(120, gold.red, gold.green, gold.blue, false)
         this.tweens.add({ targets: medalTxt, scaleX: 1.08, scaleY: 1.08, duration: 800, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' })
       },
     })
 
-    const medalNameTxt = this.add.text(cx, 180, medal ? medalNameMap[medal] : '', {
-      fontSize: '13px', color: medal === 'gold' ? '#f0c040' : medal === 'silver' ? '#c0d8f0' : '#e0a060',
+    const medalNameTxt = this.add.text(cx, 180, medal ? medalNameMap[medal] : '', textStyle(TYPE.small, {
+      color: medal === 'gold' ? COLORS.gold : medal === 'silver' ? COLORS.silver : COLORS.bronze,
       fontStyle: 'bold',
-    }).setOrigin(0.5).setAlpha(0)
+    })).setOrigin(0.5).setAlpha(0)
     this.tweens.add({ targets: medalNameTxt, alpha: 1, delay: 700, duration: 300 })
 
     // ── Golden Bones ──────────────────────────────────────────────────
@@ -121,34 +128,31 @@ export class LevelCompleteScene extends Phaser.Scene {
     for (let b = 0; b < goldenBones.length; b++) {
       const bx = cx + (b - (goldenBones.length - 1) / 2) * 50
       const collected = goldenBones[b] ?? false
-      const boneTxt = this.add.text(bx, boneY, collected ? '⭐' : '☆', {
-        fontSize: '28px', color: collected ? '#ffd700' : '#223322',
-      }).setOrigin(0.5).setAlpha(0)
+      const boneTxt = this.add.text(bx, boneY, collected ? '⭐' : '☆', textStyle(TYPE.h1, {
+        color: collected ? COLORS.gold : COLORS.textFaint,
+      })).setOrigin(0.5).setAlpha(0)
       this.tweens.add({ targets: boneTxt, alpha: 1, delay: 900 + b * 150, duration: 250 })
     }
 
     // ── Painel de stats ───────────────────────────────────────────────
     const panelX = cx - 140, panelY = 238, panelW = 280, panelH = 100
     const panel = this.add.graphics()
-    panel.fillStyle(0x000000, 0.5)
+    panel.fillStyle(toNum(COLORS.bgDark), 0.5)
     panel.fillRoundedRect(panelX, panelY, panelW, panelH, 10)
-    panel.lineStyle(1, 0x33aa55, 0.6)
+    panel.lineStyle(1, COLORS.panelStroke, 0.6)
     panel.strokeRoundedRect(panelX, panelY, panelW, panelH, 10)
 
-    const row = (label: string, finalVal: string, y: number, col = '#dddddd') => {
-      this.add.text(panelX + 16, y, label, { fontSize: '14px', color: '#888888' })
-      this.add.text(panelX + panelW - 16, y, finalVal, {
-        fontSize: '14px', color: col, align: 'right',
-      }).setOrigin(1, 0)
+    const rowStyle = (color: string) => textStyle(TYPE.small, { fontSize: '14px', color })
+    const row = (label: string, finalVal: string, y: number, col: string) => {
+      this.add.text(panelX + 16, y, label, rowStyle(COLORS.textLo))
+      this.add.text(panelX + panelW - 16, y, finalVal, rowStyle(col)).setOrigin(1, 0)
     }
 
     const timeStr = `${Math.floor(elapsedSec/60)}:${String(elapsedSec%60).padStart(2,'0')}`
     // Label estático (replica o padrão de row())
-    this.add.text(panelX + 16, panelY + 12, 'Pontuação', { fontSize: '14px', color: '#888888' })
+    this.add.text(panelX + 16, panelY + 12, 'Pontuação', rowStyle(COLORS.textLo))
     // Valor animado
-    const scoreValTxt = this.add.text(panelX + panelW - 16, panelY + 12, '0', {
-      fontSize: '14px', color: '#ffff88', align: 'right',
-    }).setOrigin(1, 0)
+    const scoreValTxt = this.add.text(panelX + panelW - 16, panelY + 12, '0', rowStyle(COLORS.gold)).setOrigin(1, 0)
     this.tweens.addCounter({
       from: 0,
       to: score,
@@ -159,15 +163,15 @@ export class LevelCompleteScene extends Phaser.Scene {
         scoreValTxt.setText(Math.floor(tween.getValue() ?? 0).toString())
       },
     })
-    row('Tempo',      timeStr,             panelY + 34, '#aaaaff')
-    row('Inimigos',   `${enemiesKilled}`,  panelY + 56, '#ff8844')
-    row('Mortes',     `${deaths}`,         panelY + 78, deaths === 0 ? '#44ff88' : '#ff6666')
+    row('Tempo',      timeStr,             panelY + 34, COLORS.link)
+    row('Inimigos',   `${enemiesKilled}`,  panelY + 56, COLORS.warning)
+    row('Mortes',     `${deaths}`,         panelY + 78, deaths === 0 ? COLORS.success : COLORS.danger)
 
     // Novo recorde
     if (isNewRecord) {
-      const recordTxt = this.add.text(cx, panelY + panelH + 12, '🏆 Novo recorde! ↑', {
-        fontSize: '13px', color: '#0a84ff', fontStyle: 'bold',
-      }).setOrigin(0.5).setAlpha(0)
+      const recordTxt = this.add.text(cx, panelY + panelH + 12, '🏆 Novo recorde! ↑', textStyle(TYPE.small, {
+        color: COLORS.link, fontStyle: 'bold',
+      })).setOrigin(0.5).setAlpha(0)
       this.tweens.add({ targets: recordTxt, alpha: 1, delay: 1800, duration: 400 })
     }
 
@@ -204,42 +208,30 @@ export class LevelCompleteScene extends Phaser.Scene {
         return Array.isArray(bones) && bones.length > 0 && bones.every(Boolean)
       })
       if (allGolden) {
-        const badgeBg = this.add.rectangle(cx, 340, 320, 36, 0xffd700, 0.15)
+        const badgeBg = this.add.rectangle(cx, 340, 320, 36, toNum(COLORS.gold), 0.15)
           .setScrollFactor(0).setAlpha(0)
-        const badgeTxt = this.add.text(cx, 340, `🏆 World ${worldId} — 100% completo!`, {
-          fontSize: '15px', color: '#ffd700', fontStyle: 'bold',
-          stroke: '#000000', strokeThickness: 2,
-        }).setOrigin(0.5).setScrollFactor(0).setAlpha(0)
+        const badgeTxt = this.add.text(cx, 340, `🏆 World ${worldId} — 100% completo!`, textStyle(TYPE.body, {
+          fontSize: '15px', color: COLORS.gold, fontStyle: 'bold',
+          stroke: COLORS.bgDark, strokeThickness: 2,
+        })).setOrigin(0.5).setScrollFactor(0).setAlpha(0)
         this.tweens.add({ targets: badgeBg,  alpha: 0.15, delay: 800, duration: 600 })
         this.tweens.add({ targets: badgeTxt, alpha: 1,    delay: 800, duration: 600 })
       }
     }
 
-    // ── Botões ────────────────────────────────────────────────────────
-    const btnY = GAME_HEIGHT - 22
-    const mapBtn = this.add.text(cx - 90, btnY, '[ M — Mapa ]', {
-      fontSize: '14px', color: '#aaaaff', fontStyle: 'bold',
-    }).setOrigin(0.5).setInteractive()
-    this.tweens.add({ targets: mapBtn, alpha: 0.35, duration: 650, yoyo: true, repeat: -1 })
-
-    const nextLabel = worldTransition?.length
-      ? '[ ENTER — Próximo Mundo ]'
-      : nextLevel
-        ? '[ ENTER — Próxima Fase ]'
-        : '[ ENTER — Fim do Jogo ]'
-    const nextBtn = this.add.text(cx + 80, btnY, nextLabel, {
-      fontSize: '14px', color: '#ffffff', fontStyle: 'bold',
-    }).setOrigin(0.5).setInteractive()
-    this.tweens.add({ targets: nextBtn, alpha: 0.35, duration: 650, yoyo: true, repeat: -1, delay: 100 })
-
     // ── Ações ─────────────────────────────────────────────────────────
     let _done = false
+    let bgmTimer: Phaser.Time.TimerEvent | undefined
+    const stopMusic = () => {
+      bgmTimer?.remove() // senão o BGM pendente pode tocar durante o fade
+      SoundManager.stopBgm()
+    }
 
     const goMap = () => {
       if (_done) return
       _done = true
-      SoundManager.stopBgm()
-      this.scene.start(KEYS.WORLD_MAP)
+      stopMusic()
+      SceneTransition.fadeTo(this, KEYS.WORLD_MAP)
     }
 
     const goNext = () => {
@@ -249,24 +241,17 @@ export class LevelCompleteScene extends Phaser.Scene {
       if (worldTransition && worldTransition.length > 0) {
         // Show inline world-transition dialogue overlay, then navigate
         const overlay = this.add.rectangle(
-          cx, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x000000, 0.88,
+          cx, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, toNum(COLORS.bgDark), 0.88,
         ).setDepth(10)
         void overlay  // used for visual effect only
 
         worldTransition.forEach((line, i) => {
-          const t = this.add.text(cx, 130 + i * 52, line, {
-            fontSize: '15px', color: '#ffe81f', fontStyle: 'bold',
+          const t = this.add.text(cx, 130 + i * 52, line, textStyle(TYPE.body, {
+            fontSize: '15px', color: COLORS.gold, fontStyle: 'bold',
             align: 'center', wordWrap: { width: GAME_WIDTH - 80 },
-          }).setOrigin(0.5).setAlpha(0).setDepth(11)
+          })).setOrigin(0.5).setAlpha(0).setDepth(11)
           this.tweens.add({ targets: t, alpha: 1, delay: i * 600, duration: 300 })
         })
-
-        const contBtn = this.add.text(
-          cx,
-          130 + worldTransition.length * 52 + 30,
-          '[ ENTER — Continuar ]',
-          { fontSize: '14px', color: '#ffffff', fontStyle: 'bold' },
-        ).setOrigin(0.5).setAlpha(0).setInteractive().setDepth(11)
 
         let contDone = false
         const proceed = () => {
@@ -274,9 +259,15 @@ export class LevelCompleteScene extends Phaser.Scene {
           contDone = true
           gameState.currentLevel = nextLevel!
           gameState.resetLevel()
-          SoundManager.stopBgm()
-          this.scene.start(KEYS.GAME)
+          stopMusic()
+          SceneTransition.fadeTo(this, KEYS.GAME)
         }
+
+        // Sem `key`: o ENTER é registrado abaixo com `once`, após o fade-in
+        const contBtn = new Button(
+          this, cx, 130 + worldTransition.length * 52 + 30, 'ENTER · Continuar',
+          { variant: 'primary', onClick: proceed },
+        ).setAlpha(0).setDepth(11)
 
         this.tweens.add({
           targets:  contBtn,
@@ -288,7 +279,6 @@ export class LevelCompleteScene extends Phaser.Scene {
             this.input.keyboard?.once('keydown-ENTER', proceed)
           },
         })
-        contBtn.on('pointerdown', proceed)
         return
       }
 
@@ -296,23 +286,39 @@ export class LevelCompleteScene extends Phaser.Scene {
         gameState.currentLevel = nextLevel
         gameState.resetLevel()
       }
-      SoundManager.stopBgm()
+      stopMusic()
       if (nextLevel) {
-        this.scene.start(KEYS.GAME)
+        SceneTransition.fadeTo(this, KEYS.GAME)
       } else {
-        this.scene.start(KEYS.ENDING, { score: gameState.runScore, deaths, enemiesKilled })
+        SceneTransition.fadeTo(this, KEYS.ENDING, { score: gameState.runScore, deaths, enemiesKilled })
       }
     }
 
     this.input.keyboard?.on('keydown-ENTER', goNext)
     this.input.keyboard?.on('keydown-M',     goMap)
-    nextBtn.on('pointerdown', goNext)
-    mapBtn.on('pointerdown', goMap)
+
+    // ── Botões ────────────────────────────────────────────────────────
+    // Sem `key`: as teclas ficam nos handlers acima (goNext re-registra ENTER)
+    const btnY = GAME_HEIGHT - 22
+    const mapBtn = new Button(this, cx - 125, btnY, 'M · Mapa', {
+      variant: 'secondary', width: 130, onClick: goMap,
+    })
+    this.tweens.add({ targets: mapBtn, alpha: 0.35, duration: 650, yoyo: true, repeat: -1 })
+
+    const nextLabel = worldTransition?.length
+      ? 'ENTER · Próximo Mundo'
+      : nextLevel
+        ? 'ENTER · Próxima Fase'
+        : 'ENTER · Fim do Jogo'
+    const nextBtn = new Button(this, cx + 85, btnY, nextLabel, {
+      variant: 'primary', width: 260, onClick: goNext,
+    })
+    this.tweens.add({ targets: nextBtn, alpha: 0.35, duration: 650, yoyo: true, repeat: -1, delay: 100 })
 
     this.events.once('shutdown', () => SoundManager.stopBgm())
 
     // ── Música ────────────────────────────────────────────────────────
     SoundManager.play('levelComplete')
-    this.time.delayedCall(400, () => SoundManager.playProceduralBgm('victory'))
+    bgmTimer = this.time.delayedCall(400, () => SoundManager.playProceduralBgm('victory'))
   }
 }
