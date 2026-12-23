@@ -22,8 +22,8 @@
 
 ## Review Focus
 
-- **Texto longo não cabe / estoura o canvas:** o balão auto-dimensiona ao texto; a frase mais longa ("Minha cachorra! Cruella, para!") renderizada em `TYPE.small` deve caber dentro de 800px com padding. Teste pinado: Task 2 afirma que a largura do fundo = largura do texto + 2·padding (sem largura fixa arbitrária).
-- **Vazamento de timer/objeto ao destruir o humano no meio da fala:** se o humano é destruído (capturado, fase trocada) enquanto o balão está visível, o timer de autodestruição e o Container não podem vazar. Teste pinado: Task 4 verifica que `HumanEnemy` destrói o balão ativo no seu cleanup e que o `SpeechBubble.destroy()` remove seu próprio `TimerEvent`.
+- **Texto longo não cabe / estoura o canvas:** o balão auto-dimensiona ao texto; a frase mais longa ("Minha cachorra! Cruella, para!") renderizada em `TYPE.small` deve caber dentro de 800px com padding. Verificação: code-review de Task 2 (largura do fundo = largura do texto + 2·padding, sem largura fixa) + navegador em Task 4 com a frase longa.
+- **Vazamento de timer/objeto ao destruir o humano no meio da fala:** se o humano é destruído (capturado, fase trocada) enquanto o balão está visível, o timer de autodestruição e o Container não podem vazar. Verificação: code-review de Task 2 (`SpeechBubble.destroy()` remove seu próprio `TimerEvent` antes do `super.destroy()`) + Task 4 (`HumanEnemy` destrói o balão ativo no seu cleanup).
 - **Tipo desconhecido / sem pool:** `pickHumanLine` com tipo sem pool retorna `null` → nenhum balão. Teste pinado: Task 1.
 - **`{nome}` só para "de casa":** estranhos nunca recebem o nome da cachorra, mesmo que a frase contenha `{nome}` por engano. Teste pinado: Task 1 (estranho com `{nome}` no template → placeholder não é substituído OU pool de estranho nunca contém `{nome}`; o seletor só aplica substituição para tipos "de casa").
 - **Re-detecção dentro do cooldown:** entrar em `DETECT`, sair, e re-entrar antes de 6000ms não reexibe. Teste pinado: Task 3 (cooldown como função pura `canSpeak(lastSpokenAt, now, cooldown)`).
@@ -117,7 +117,8 @@ git commit -m "feat(enemies): pool de frases dos humanos + seletor puro"
 
 **Files:**
 - Create: `src/ui/SpeechBubble.ts`
-- Test: `tests/SpeechBubble.test.ts`
+
+**Nota de teste (decisão do autor do plano, durante a execução):** o repositório **não unit-testa componentes que estendem `Phaser.GameObjects.Container`** — o irmão `Button` tem apenas `ButtonState.test.ts` (lógica pura) e é verificado no navegador. Forçar um mock Phaser para o `SpeechBubble` não tem precedente e seria frágil. Portanto o `SpeechBubble` **estende `Container` como o `Button` e é verificado no navegador** (Task 4), sem vitest próprio. A corretude de layout e de cleanup é garantida por code-review do diff + navegador (ver Review Focus).
 
 **Interfaces:**
 - Consumes: `COLORS` (theme), `TYPE`/`textStyle` (typography), `gameState.reducedMotion`.
@@ -128,38 +129,26 @@ git commit -m "feat(enemies): pool de frases dos humanos + seletor puro"
   - Layout: texto em `textStyle(TYPE.small, { color: COLORS.bg })` (texto escuro); fundo arredondado (`scene.add.graphics` ou `rexRoundRectangle`/`fillRoundedRect`) em `COLORS.textHi` (branco) com contorno fino (`COLORS.panelStroke` ou `COLORS.textLo`); **largura do fundo = largura do texto + 2·padding** (padding ~6px); rabicho (triângulo) apontando para baixo, centralizado. Posição vertical ~y-44 (acima da cabeça). `setDepth(10)`.
   - Animação: se `!gameState.reducedMotion`, "pop" via tween de escala (0.7→1, ~120ms) na entrada e fade-out (~150ms) no fim; se `reducedMotion`, aparece direto e some direto. Ao fim de `lifespanMs`, autodestrói (`scene.time.delayedCall`, guardado para cleanup).
 
-- [ ] **Step 1: Write the failing test** em `tests/SpeechBubble.test.ts`
+- [ ] **Step 1: Implement `SpeechBubble.ts`** conforme a interface acima (seguindo o estilo de `src/ui/Button.ts`: estende `Container`, usa `scene.add.graphics()`/`scene.add.text()`, `textStyle`, lê `gameState.reducedMotion`, `scene.add.existing(this)`). Mede o texto, desenha fundo+rabicho, aplica (ou não) os tweens conforme `reducedMotion`, agenda a autodestruição com `scene.time.delayedCall` e **guarda o handle do timer**. O `destroy()` override remove esse `TimerEvent` (`.remove()`/`.destroy()`) antes do `super.destroy()`, com guarda contra chamada dupla.
 
-Use o padrão de mock de cena Phaser já usado em `tests/ButtonState.test.ts`/outros testes de UI do repositório (ler um teste de componente existente para o shape do mock: `scene.add.container/text/graphics`, `scene.tweens.add`, `scene.time.delayedCall`). Asserções:
+- [ ] **Step 2: Gate — typecheck**
 
-```typescript
-// 1. auto-dimensão: largura do fundo ≈ largura do texto + 2*padding (sem largura fixa mágica)
-// 2. reducedMotion=true → nenhum tween criado (scene.tweens.add não chamado)
-// 3. reducedMotion=false → tween de pop criado
-// 4. destroy() remove o TimerEvent (delayedCall.remove chamado) e não lança se chamado 2x
-// 5. follow(x) atualiza container.x
-```
+Run: `npm run typecheck`
+Expected: sem erros.
 
-Observação para o implementador: se o mock de cena do repo não expõe `getBounds()`/`width` de Text de forma utilizável, exponha a largura calculada do fundo como propriedade legível (ex. `bubbleWidth`) e asserte sobre ela; não adicione método só-de-teste à classe de produção além de um getter de medição legítimo.
+- [ ] **Step 3: Gate — suíte existente não quebra**
 
-- [ ] **Step 2: Run test to verify it fails**
+Run: `npm test`
+Expected: toda a suíte passa (nenhum teste novo nesta task; só confirmar que nada regrediu com o import/compilação).
 
-Run: `npx vitest run tests/SpeechBubble.test.ts`
-Expected: FAIL (classe não existe).
-
-- [ ] **Step 3: Implement `SpeechBubble.ts`** conforme a interface acima. Mede o texto, desenha fundo+rabicho, aplica (ou não) os tweens conforme `reducedMotion`, agenda a autodestruição e guarda o handle do timer para o `destroy()`.
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `npx vitest run tests/SpeechBubble.test.ts`
-Expected: PASS.
-
-- [ ] **Step 5: Commit**
+- [ ] **Step 4: Commit**
 
 ```bash
-git add src/ui/SpeechBubble.ts tests/SpeechBubble.test.ts
+git add src/ui/SpeechBubble.ts
 git commit -m "feat(ui): SpeechBubble — balão auto-dimensionado com reducedMotion"
 ```
+
+(Verificação visual/render e cleanup acontecem no navegador em Task 4, consistente com como `Button` foi verificado.)
 
 ---
 
