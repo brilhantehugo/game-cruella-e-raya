@@ -12,6 +12,13 @@ describe('pickHumanLine', () => {
     expect(line).toContain('Cruella')
   })
 
+  it('dono (de casa) chama a cachorra pelo nome', () => {
+    const line = pickHumanLine('dono', 'Raya', first)
+    expect(line).not.toBeNull()
+    expect(line).not.toContain('{nome}')
+    expect(line).toContain('Raya')
+  })
+
   it('tipo estranho nunca contém o nome da cachorra', () => {
     const line = pickHumanLine('zelador', 'Raya', first)
     expect(line).not.toBeNull()

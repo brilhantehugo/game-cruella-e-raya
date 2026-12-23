@@ -1,19 +1,13 @@
-export type HumanLineType = 'hugo' | 'hannah' | 'zelador' | 'morador' | 'porteiro' | 'seguranca'
+export type HumanLineType = 'hugo' | 'hannah' | 'dono' | 'zelador' | 'morador' | 'porteiro' | 'seguranca'
 export type DogName = 'Raya' | 'Cruella'
 
 /** Tipos de casa: chamam a cachorra pelo nome. */
-export const HOME_TYPES: ReadonlySet<string> = new Set(['hugo', 'hannah'])
+export const HOME_TYPES: ReadonlySet<string> = new Set(['hugo', 'hannah', 'dono'])
 
 const POOLS: Record<HumanLineType, readonly string[]> = {
-  hugo: [
-    '{nome}, quieta aí!',
-    'Cadê você indo, {nome}?',
-    '{nome}, não é hora de brincar!',
-    '{nome}, volta pra casa!',
-    'Minha cachorra! {nome}, para!',
-    'Não corre, {nome}!',
-  ],
+  hugo: ['{nome}, quieta aí!', 'Cadê você indo, {nome}?', '{nome}, não é hora de brincar!'],
   hannah: ['{nome}! Volta já aqui!', 'Ai, {nome}, de novo não!', 'Fica no corredor, {nome}!'],
+  dono: ['{nome}, volta pra casa!', 'Minha cachorra! {nome}, para!', 'Não corre, {nome}!'],
   zelador: ['Fora daqui, vira-lata!', 'Cachorro no prédio?! Xô!', 'Sai da minha área!'],
   morador: ['Ei! Um cachorro solto!', 'De onde saiu esse bicho?', 'Um cão aqui?!'],
   porteiro: ['Cachorro não entra aqui!', 'Ô, animal, volta!', 'Área restrita!'],

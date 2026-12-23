@@ -8,9 +8,8 @@ import {
   isInCone,
   type HumanConfig,
 } from './EnemyStateMachine'
-import { SpeechBubble } from '../../ui/SpeechBubble'
-import { pickHumanLine, canSpeak, type HumanLineType, type DogName } from './humanLines'
-import { gameState } from '../../GameState'
+import { HumanSpeech } from './humanSpeech'
+import { type HumanLineType } from './humanLines'
 
 export { HumanConfig }
 export type { HumanLineType }
@@ -20,14 +19,12 @@ export abstract class HumanEnemy extends Enemy {
 
   protected _sm: EnemyStateMachine
   protected _config: HumanConfig
-  protected readonly _lineType: HumanLineType
+  protected readonly _speech: HumanSpeech
   protected _playerX: number = 0
   protected _playerY: number = 0
 
   private _patrolLeft: number
   private _patrolRight: number
-  private _bubble: SpeechBubble | null = null
-  private _lastSpokenAt: number | null = null
   private _attackPhase: 'none' | 'telegraph' | 'hit' = 'none'
   private _attackTimer: number = 0
   private _groundLayer: Phaser.Physics.Arcade.StaticGroup | null = null
@@ -41,7 +38,7 @@ export abstract class HumanEnemy extends Enemy {
   ) {
     super(scene, x, y, texture, 999, config.patrolSpeed)
     this._config = config
-    this._lineType = lineType
+    this._speech = new HumanSpeech(scene, lineType)
     this._sm = new EnemyStateMachine(() => this.scene.time.now)
     this._patrolLeft  = x - config.patrolRange
     this._patrolRight = x + config.patrolRange
@@ -237,24 +234,16 @@ export abstract class HumanEnemy extends Enemy {
 
   /** Ao avistar/ouvir a cachorra: exibe um balão de fala do tipo deste humano (substitui o antigo "!"). */
   protected _speak(): void {
-    const now = this.scene.time.now
-    if (!canSpeak(this._lastSpokenAt, now)) return
-    const name: DogName = gameState.activeDog === 'cruella' ? 'Cruella' : 'Raya'
-    const line = pickHumanLine(this._lineType, name)
-    if (!line) return  // tipo sem pool → sem balão (fallback seguro)
-    if (this._bubble?.active) this._bubble.destroy()
-    this._bubble = new SpeechBubble(this.scene, this.x, this.y - 44, line)
-    this._lastSpokenAt = now
+    this._speech.trySpeak(this.x, this.y)
   }
 
   /** Mantém o balão seguindo o X do humano enquanto visível. Chamar a cada frame. */
   protected _updateBubble(): void {
-    if (this._bubble?.active) this._bubble.follow(this.x)
+    this._speech.follow(this.x)
   }
 
   override destroy(fromScene?: boolean): void {
-    if (this._bubble?.active) this._bubble.destroy()
-    this._bubble = null
+    this._speech.destroy()
     super.destroy(fromScene)
   }
 }
