@@ -1,32 +1,54 @@
 import Phaser from 'phaser'
-import { KEYS } from '../constants'
+import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { SettingsOverlay } from '../ui/SettingsOverlay'
+import { Button } from '../ui/Button'
+import { COLORS } from '../ui/theme'
+import { TYPE, textStyle } from '../ui/typography'
+
+// Converte um token '#rrggbb' do tema para fills de Graphics.
+const toNum = (hex: string): number => Phaser.Display.Color.HexStringToColor(hex).color
+
+// Cabe dentro do SettingsOverlay (500×320), que o cobre por inteiro quando aberto.
+const PANEL_W = GAME_WIDTH * 0.55
+const PANEL_H = 320
+const PANEL_RADIUS = 12
+const BUTTON_W = 240
 
 export class PauseScene extends Phaser.Scene {
   constructor() { super(KEYS.PAUSE) }
 
   create(): void {
-    this.add.rectangle(400, 225, 400, 300, 0x000000, 0.8)
-    this.add.text(400, 130, 'PAUSADO', { fontSize: '36px', color: '#ffffff' }).setOrigin(0.5)
-    this.add.text(400, 200, '← → Mover', { fontSize: '16px', color: '#cccccc' }).setOrigin(0.5)
-    this.add.text(400, 230, 'ESPAÇO Pular (segurar = mais alto)', { fontSize: '16px', color: '#cccccc' }).setOrigin(0.5)
-    this.add.text(400, 260, 'SHIFT Habilidade especial', { fontSize: '16px', color: '#cccccc' }).setOrigin(0.5)
-    this.add.text(400, 290, 'TAB Trocar cachorra', { fontSize: '16px', color: '#cccccc' }).setOrigin(0.5)
+    const cx = GAME_WIDTH / 2
+    const cy = GAME_HEIGHT / 2
 
-    this.add.text(400, 340, 'ESC — continuar   M — menu   S — config', {
-      fontSize: '14px', color: '#ffff00',
-    }).setOrigin(0.5)
+    // ── Fundo escurecido + painel ────────────────────────────────────────
+    this.add.rectangle(cx, cy, GAME_WIDTH, GAME_HEIGHT, toNum(COLORS.bgDark), 0.6)
+
+    const panel = this.add.graphics()
+    panel.fillStyle(COLORS.panel, 0.95)
+    panel.fillRoundedRect(cx - PANEL_W / 2, cy - PANEL_H / 2, PANEL_W, PANEL_H, PANEL_RADIUS)
+    panel.lineStyle(2, COLORS.panelStroke)
+    panel.strokeRoundedRect(cx - PANEL_W / 2, cy - PANEL_H / 2, PANEL_W, PANEL_H, PANEL_RADIUS)
+
+    this.add.text(cx, cy - 128, 'PAUSADO',
+      textStyle(TYPE.h1, { color: COLORS.textHi })).setOrigin(0.5)
+
+    const controls = [
+      '← → Mover',
+      'ESPAÇO Pular (segurar = mais alto)',
+      'SHIFT Habilidade especial',
+      'TAB Trocar cachorra',
+    ]
+    controls.forEach((line, i) => {
+      this.add.text(cx, cy - 88 + i * 22, line,
+        textStyle(TYPE.body, { color: COLORS.textMid })).setOrigin(0.5)
+    })
+
+    this.add.text(cx, cy + 138, 'ESC — continuar   M — menu   S — config',
+      textStyle(TYPE.small, { color: COLORS.accent })).setOrigin(0.5)
 
     // ── Settings overlay ─────────────────────────────────────────────────
     const settingsOverlay = new SettingsOverlay(this)
-
-    const settingsBtn = this.add.text(400, 315, '[ S — CONFIGURAÇÕES ]', {
-      fontSize: '14px', color: '#cccccc',
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true })
-    settingsBtn.on('pointerdown', () => settingsOverlay.show())
-
-    // ── Keyboard handlers ────────────────────────────────────────────────
-    const kb = this.input.keyboard!
 
     const onEsc = () => {
       if (settingsOverlay.isVisible()) { settingsOverlay.hide(); return }
@@ -44,14 +66,16 @@ export class PauseScene extends Phaser.Scene {
 
     const onS = () => { if (!settingsOverlay.isVisible()) settingsOverlay.show() }
 
-    kb.on('keydown-ESC', onEsc)
-    kb.on('keydown-M',   onMenu)
-    kb.on('keydown-S',   onS)
-
-    this.events.once('shutdown', () => {
-      kb.off('keydown-ESC', onEsc)
-      kb.off('keydown-M',   onMenu)
-      kb.off('keydown-S',   onS)
+    // ── Ações ────────────────────────────────────────────────────────────
+    // Cada Button registra (e remove) a própria tecla.
+    new Button(this, cx, cy + 20, 'Continuar', {
+      variant: 'primary', key: 'ESC', width: BUTTON_W, onClick: onEsc,
+    })
+    new Button(this, cx, cy + 66, 'Menu', {
+      variant: 'secondary', key: 'M', width: BUTTON_W, onClick: onMenu,
+    })
+    new Button(this, cx, cy + 106, 'Configurações', {
+      variant: 'text', key: 'S', width: BUTTON_W, onClick: onS,
     })
   }
 }
