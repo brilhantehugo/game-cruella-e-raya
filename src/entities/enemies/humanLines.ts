@@ -34,3 +34,7 @@ export function pickHumanLine(
   const template = pool[Math.floor(rng() * pool.length)]
   return HOME_TYPES.has(type) ? template.split('{nome}').join(dogName) : template
 }
+
+export function canSpeak(lastSpokenAt: number | null, now: number, cooldownMs = 6000): boolean {
+  return lastSpokenAt === null || now - lastSpokenAt >= cooldownMs
+}
