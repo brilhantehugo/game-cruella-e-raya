@@ -4,12 +4,19 @@ import { gameState } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
 import { checkpointButtonLabel } from './checkpointButtonLabel'
 import { cameraShake } from '../fx/cameraShake'
+import { Button } from '../ui/Button'
+import { SceneTransition } from '../ui/SceneTransition'
+import { COLORS } from '../ui/theme'
+import { TYPE, textStyle } from '../ui/typography'
+
+// Converte um token '#rrggbb' do tema para fills/tints.
+const toNum = (hex: string): number => Phaser.Display.Color.HexStringToColor(hex).color
 
 export class GameOverScene extends Phaser.Scene {
   constructor() { super(KEYS.GAME_OVER) }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#1a0000')
+    this.cameras.main.setBackgroundColor(COLORS.bgDanger)
 
     const cx = GAME_WIDTH / 2
 
@@ -17,7 +24,7 @@ export class GameOverScene extends Phaser.Scene {
     const emberGfx = this.add.graphics()
     type Ember = { x: number; y: number; vy: number; r: number; a: number; col: number }
     const embers: Ember[] = []
-    const EMBER_COLS = [0xff2200, 0xff4400, 0xff6600, 0xdd1100]
+    const EMBER_COLS = [toNum(COLORS.danger), toNum(COLORS.warning), COLORS.raya]
     for (let i = 0; i < 55; i++) {
       embers.push({
         x:   Phaser.Math.Between(0, GAME_WIDTH),
@@ -40,28 +47,27 @@ export class GameOverScene extends Phaser.Scene {
 
     // ── Dark vignette ────────────────────────────────────────────────────
     const vig = this.add.graphics()
-    vig.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0.7, 0.7, 0, 0)
+    const shade = toNum(COLORS.bgDark)
+    vig.fillGradientStyle(shade, shade, shade, shade, 0.7, 0.7, 0, 0)
     vig.fillRect(0, 0, GAME_WIDTH, 100)
-    vig.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0, 0, 0.8, 0.8)
+    vig.fillGradientStyle(shade, shade, shade, shade, 0, 0, 0.8, 0.8)
     vig.fillRect(0, GAME_HEIGHT - 100, GAME_WIDTH, 100)
 
     // ── Character sprites (looking sad — flipped and dim) ────────────────
     const raya = this.add.sprite(cx - 120, 220, KEYS.RAYA, 0)
-      .setScale(3.5).setTint(0xaa3333).setAlpha(0.7)
+      .setScale(3.5).setTint(toNum(COLORS.danger)).setAlpha(0.7)
     const cruella = this.add.sprite(cx + 120, 225, KEYS.CRUELLA, 0)
-      .setScale(3.5).setTint(0xaa3333).setAlpha(0.7).setFlipX(true)
+      .setScale(3.5).setTint(toNum(COLORS.danger)).setAlpha(0.7).setFlipX(true)
 
     // Sad drooping tween
     this.tweens.add({ targets: [raya, cruella], angle: 8, duration: 1200, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' })
 
     // ── Title ─────────────────────────────────────────────────────────────
-    const titleTxt = this.add.text(cx, 90, 'VOLTA PRA CASA!', {
-      fontSize: '44px',
-      color:    '#ff2222',
-      fontStyle: 'bold',
-      stroke:   '#000000',
+    const titleTxt = this.add.text(cx, 90, 'VOLTA PRA CASA!', textStyle(TYPE.title, {
+      color:  COLORS.danger,
+      stroke: COLORS.bgDark,
       strokeThickness: 5,
-    }).setOrigin(0.5).setAlpha(0)
+    })).setOrigin(0.5).setAlpha(0)
 
     this.tweens.add({
       targets: titleTxt, alpha: 1, duration: 600, ease: 'Quad.easeOut',
@@ -75,23 +81,20 @@ export class GameOverScene extends Phaser.Scene {
       },
     })
 
-    this.add.text(cx, 138, '— as meninas precisam descansar —', {
-      fontSize: '12px', color: '#882222', fontStyle: 'italic',
-    }).setOrigin(0.5)
+    this.add.text(cx, 138, '— as meninas precisam descansar —',
+      textStyle(TYPE.small, { color: COLORS.textLo, fontStyle: 'italic' })).setOrigin(0.5)
 
     // ── Score display ─────────────────────────────────────────────────────
     const scoreBg = this.add.graphics()
-    scoreBg.fillStyle(0x000000, 0.45)
+    scoreBg.fillStyle(toNum(COLORS.bgDark), 0.45)
     scoreBg.fillRoundedRect(cx - 110, 155, 220, 44, 8)
-    scoreBg.lineStyle(1, 0x660000, 0.6)
+    scoreBg.lineStyle(1, toNum(COLORS.danger), 0.6)
     scoreBg.strokeRoundedRect(cx - 110, 155, 220, 44, 8)
 
-    this.add.text(cx, 170, 'Pontuação final', {
-      fontSize: '12px', color: '#884444',
-    }).setOrigin(0.5)
-    const scoreText = this.add.text(cx, 186, '0', {
-      fontSize: '18px', color: '#ffaa88', fontStyle: 'bold',
-    }).setOrigin(0.5)
+    this.add.text(cx, 170, 'Pontuação final',
+      textStyle(TYPE.small, { color: COLORS.textLo })).setOrigin(0.5)
+    const scoreText = this.add.text(cx, 186, '0',
+      textStyle(TYPE.h2, { color: COLORS.accent })).setOrigin(0.5)
     this.tweens.addCounter({
       from: 0,
       to: gameState.score,
@@ -103,62 +106,47 @@ export class GameOverScene extends Phaser.Scene {
       },
     })
 
-    // ── Buttons ───────────────────────────────────────────────────────────
-    const mkBtn = (y: number, txt: string, col: string) =>
-      this.add.text(cx, y, txt, {
-        fontSize: '18px', color: col, fontStyle: 'bold',
-        stroke: '#000000', strokeThickness: 2,
-      }).setOrigin(0.5).setInteractive()
-
-    const enterBtn = mkBtn(300, checkpointButtonLabel(gameState.checkpointReached), '#ffffff')
-    const rBtn     = mkBtn(342, '[ R — recomeçar a fase ]',          '#aaaaaa')
-    const escTxt   = this.add.text(cx, 388, 'ESC — mapa do mundo',  {
-      fontSize: '13px', color: '#555555',
-    }).setOrigin(0.5)
-
-    this.tweens.add({ targets: enterBtn, alpha: 0.5, duration: 700, yoyo: true, repeat: -1 })
-
     // ── Tip ───────────────────────────────────────────────────────────────
-    this.add.text(cx, GAME_HEIGHT - 14, 'Dica: use TAB para trocar de cachorra e evitar golpes!', {
-      fontSize: '10px', color: '#443333',
-    }).setOrigin(0.5)
+    this.add.text(cx, GAME_HEIGHT - 14, 'Dica: use TAB para trocar de cachorra e evitar golpes!',
+      textStyle(TYPE.small, { color: COLORS.textFaint })).setOrigin(0.5)
 
     // ── Actions ───────────────────────────────────────────────────────────
     let _done = false
-    const restart = (resetFn: () => void) => {
+    let bgmTimer: Phaser.Time.TimerEvent | undefined
+    const leave = (key: string, sideEffects?: () => void) => {
       if (_done) return
       _done = true
+      bgmTimer?.remove() // senão o BGM pendente pode tocar durante o fade
       SoundManager.stopBgm()
+      sideEffects?.()
+      SceneTransition.fadeTo(this, key)
+    }
+    const restart = (resetFn: () => void) => () => leave(KEYS.GAME, () => {
       resetFn()
       this.scene.stop(KEYS.UI)
-      this.scene.start(KEYS.GAME)
-    }
-
-    const onEnter = () => restart(() => gameState.resetAtCheckpoint())
-    const onR     = () => restart(() => gameState.resetLevel())
-    const onEsc   = () => {
-      if (_done) return
-      _done = true
-      SoundManager.stopBgm()
-      this.scene.start(KEYS.WORLD_MAP)
-    }
-
-    const kb = this.input.keyboard!
-    kb.on('keydown-ENTER', onEnter)
-    kb.on('keydown-R',     onR)
-    kb.on('keydown-ESC',   onEsc)
-    enterBtn.on('pointerdown', onEnter)
-    rBtn.on('pointerdown', onR)
-    escTxt.setInteractive().on('pointerdown', onEsc)
-
-    this.events.once('shutdown', () => {
-      kb.off('keydown-ENTER', onEnter)
-      kb.off('keydown-R',     onR)
-      kb.off('keydown-ESC',   onEsc)
     })
+
+    // ── Buttons (cada um registra e remove a própria tecla) ───────────────
+    const enterLabel = checkpointButtonLabel(gameState.checkpointReached)
+      .replace(/^\[ | \]$/g, '')
+      .replace(' — ', ' · ')
+    const enterBtn = new Button(this, cx, 300, enterLabel, {
+      variant: 'primary', key: 'ENTER', width: 360,
+      onClick: restart(() => gameState.resetAtCheckpoint()),
+    })
+    new Button(this, cx, 344, 'R · recomeçar a fase', {
+      variant: 'secondary', key: 'R', width: 360,
+      onClick: restart(() => gameState.resetLevel()),
+    })
+    new Button(this, cx, 388, 'ESC · mapa do mundo', {
+      variant: 'text', key: 'ESC',
+      onClick: () => leave(KEYS.WORLD_MAP),
+    })
+
+    this.tweens.add({ targets: enterBtn, alpha: 0.5, duration: 700, yoyo: true, repeat: -1 })
 
     // ── Music ─────────────────────────────────────────────────────────────
     SoundManager.play('gameOver')
-    this.time.delayedCall(800, () => SoundManager.playProceduralBgm('gameover'))
+    bgmTimer = this.time.delayedCall(800, () => SoundManager.playProceduralBgm('gameover'))
   }
 }
