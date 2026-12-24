@@ -15,7 +15,7 @@ export class Seguranca extends HumanEnemy {
       hearingRadius:    100,
       patrolRange:      200,
     }
-    super(scene, x, y, KEYS.SEGURANCA, config)
+    super(scene, x, y, KEYS.SEGURANCA, config, 'seguranca')
     this.setTint(0x334466)    // dark uniform tint
   }
 

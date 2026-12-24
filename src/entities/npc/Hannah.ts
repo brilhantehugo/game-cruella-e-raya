@@ -14,6 +14,6 @@ export class Hannah extends HumanEnemy {
       cooldownDuration: 1200,
       hearingRadius: 120,
       patrolRange: 200,
-    })
+    }, 'hannah')
   }
 }
