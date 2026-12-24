@@ -3,6 +3,9 @@ import { KEYS, TILE_SIZE } from '../constants'
 import { CompiledSprite } from '../sprites/SpriteData'
 import { profileManager } from '../storage/ProfileManager'
 
+const FONT_WEIGHTS = [400, 600, 700]
+const FONT_TIMEOUT_MS = 3000
+
 export class BootScene extends Phaser.Scene {
   constructor() { super(KEYS.BOOT) }
 
@@ -1430,11 +1433,31 @@ export class BootScene extends Phaser.Scene {
     // HANNAH → carregada via preload() como imagem Pixel Lab
 
     g.destroy()
-    if (profileManager.getActive() === null) {
-      this.scene.start(KEYS.PROFILE_SELECT)
-    } else {
-      this.scene.start(KEYS.MENU)
+
+    // Só sai do Boot com a fonte pronta (evita FOUT). Se falhar, segue com o fallback.
+    this._loadFonts()
+      .catch((err) => console.warn('[Boot] Pixelify Sans indisponível, usando sans-serif:', err))
+      .then(() => this._startFirstScene())
+  }
+
+  private async _loadFonts(): Promise<void> {
+    let timer: number | undefined
+    const timeout = new Promise<never>((_, reject) => {
+      timer = window.setTimeout(() => reject(new Error(`timeout de ${FONT_TIMEOUT_MS} ms`)), FONT_TIMEOUT_MS)
+    })
+    try {
+      await Promise.race([
+        Promise.all(FONT_WEIGHTS.map((w) => document.fonts.load(`${w} 16px "Pixelify Sans"`))),
+        timeout,
+      ])
+    } finally {
+      window.clearTimeout(timer)
     }
+  }
+
+  private _startFirstScene(): void {
+    const next = profileManager.getActive() === null ? KEYS.PROFILE_SELECT : KEYS.MENU
+    this.scene.start(next)
   }
 
   private _makePixelSprite(key: string, sprite: CompiledSprite): void {
