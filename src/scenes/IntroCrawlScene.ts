@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { SoundManager } from '../audio/SoundManager'
 
@@ -104,7 +105,7 @@ export class IntroCrawlScene extends Phaser.Scene {
       const t = this.add.text(0, i * lineHeight, txt, {
         fontSize: `${fontSize}px`,
         color: '#ffe81f',
-        fontStyle: 'bold',
+        fontFamily: FONTS.main,
         align: 'center',
       }).setOrigin(0.5, 0).setAlpha(alpha)
       container.add(t)

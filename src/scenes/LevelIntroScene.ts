@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { LevelData } from '../levels/LevelData'
 
@@ -46,7 +47,7 @@ export class LevelIntroScene extends Phaser.Scene {
     }).setOrigin(0.5)
 
     this.add.text(cx, 40, this._levelData.name, {
-      fontSize: '24px', color: '#ffcc44', fontStyle: 'bold',
+      fontSize: '24px', color: '#ffcc44', fontFamily: FONTS.main,
       stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5)
 
@@ -65,7 +66,7 @@ export class LevelIntroScene extends Phaser.Scene {
     this.add.text(cx, 72, starLabels[comp], {
       fontSize: '15px',
       color: starColors[comp],
-      fontStyle: 'bold',
+      fontFamily: FONTS.main,
       stroke: '#000000',
       strokeThickness: 2,
     }).setOrigin(0.5)
@@ -117,7 +118,7 @@ export class LevelIntroScene extends Phaser.Scene {
     // ── Action button (sem auto-avanço — jogador deve pressionar) ────────
     const BTN_Y = BUBBLE_Y + BUBBLE_H + 32
     const btn = this.add.text(cx, BTN_Y, '[ ENTER / ESPAÇO — começar ]', {
-      fontSize: '14px', color: '#ffcc44', fontStyle: 'bold',
+      fontSize: '14px', color: '#ffcc44', fontFamily: FONTS.main,
       stroke: '#000000', strokeThickness: 2,
     }).setOrigin(0.5).setInteractive()
     this.tweens.add({ targets: btn, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 })
@@ -175,7 +176,7 @@ export class LevelIntroScene extends Phaser.Scene {
     // Character name label
     const nameColor = `#${tintColor.toString(16).padStart(6, '0')}`
     this.add.text(left + 76, topY + pad + 2, charName, {
-      fontSize: '12px', color: nameColor, fontStyle: 'bold',
+      fontSize: '12px', color: nameColor, fontFamily: FONTS.main,
     })
 
     // Dialogue text — word-wrap inside bubble

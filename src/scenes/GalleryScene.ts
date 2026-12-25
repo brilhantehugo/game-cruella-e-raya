@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { profileManager } from '../storage/ProfileManager'
 import { ALL_LEVELS } from '../levels'
@@ -13,7 +14,7 @@ export class GalleryScene extends Phaser.Scene {
     const cx = GAME_WIDTH / 2
 
     this.add.text(cx, 28, 'GALERIA DE OSSOS DOURADOS', {
-      fontSize: '26px', color: '#ffd700', fontStyle: 'bold',
+      fontSize: '26px', color: '#ffd700', fontFamily: FONTS.main,
       stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5)
 
@@ -27,7 +28,7 @@ export class GalleryScene extends Phaser.Scene {
     ;['0', '1', '2', '3'].forEach((worldId, wi) => {
       const y = 64 + wi * 24
       this.add.text(40, y, `Mundo ${worldId}`, {
-        fontSize: '14px', color: '#ffffff', fontStyle: 'bold'
+        fontSize: '14px', color: '#ffffff', fontFamily: FONTS.main
       })
 
       levelsWithGoldenBones(worldId).forEach((levelId, li) => {
@@ -55,7 +56,7 @@ export class GalleryScene extends Phaser.Scene {
     // ── Item codex ──────────────────────────────────────────────────────────────
     const codexY = totalY + 30
     this.add.text(cx, codexY, 'ITENS DO JOGO', {
-      fontSize: '16px', color: '#ffff88', fontStyle: 'bold'
+      fontSize: '16px', color: '#ffff88', fontFamily: FONTS.main
     }).setOrigin(0.5)
 
     const items: Array<{ key: string; label: string; desc: string }> = [

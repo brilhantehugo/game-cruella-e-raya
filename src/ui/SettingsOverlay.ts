@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from './typography'
 import { GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { gameState } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
@@ -23,7 +24,7 @@ export class SettingsOverlay {
 
     // 2. Title
     const title = scene.add.text(cx, py + 22, '⚙ CONFIGURAÇÕES', {
-      fontSize: '18px', color: '#ffffff', fontStyle: 'bold',
+      fontSize: '18px', color: '#ffffff', fontFamily: FONTS.main,
     }).setOrigin(0.5, 0)
 
     // 3. Music toggle

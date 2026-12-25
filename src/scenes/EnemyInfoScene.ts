@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { SoundManager } from '../audio/SoundManager'
 
@@ -112,7 +113,7 @@ export class EnemyInfoScene extends Phaser.Scene {
 
     // ── Título ────────────────────────────────────────────────────────────
     this.add.text(cx, 14, '🐾  GUIA DE PERSONAGENS', {
-      fontSize: '19px', color: '#ffcc44', fontStyle: 'bold',
+      fontSize: '19px', color: '#ffcc44', fontFamily: FONTS.main,
       stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5)
 
@@ -148,7 +149,7 @@ export class EnemyInfoScene extends Phaser.Scene {
       hg.fillRoundedRect(MARGIN, curY, 3, HEADER_H, { tl: 4, bl: 4, tr: 0, br: 0 })
 
       this.add.text(MARGIN + 10, curY + HEADER_H / 2, `${sec.icon}  ${sec.label}`, {
-        fontSize: '9px', color: sec.textCol, fontStyle: 'bold',
+        fontSize: '9px', color: sec.textCol, fontFamily: FONTS.main,
       }).setOrigin(0, 0.5)
 
       this.add.text(MARGIN + AVAIL_W - 4, curY + HEADER_H / 2, sec.sublabel, {
@@ -193,7 +194,7 @@ export class EnemyInfoScene extends Phaser.Scene {
           this.add.text(tx, top + 5, char.name, {
             fontSize: '10px',
             color: `#${char.col.toString(16).padStart(6, '0')}`,
-            fontStyle: 'bold',
+            fontFamily: FONTS.main,
           })
 
           // Phase badge
@@ -232,7 +233,7 @@ export class EnemyInfoScene extends Phaser.Scene {
       ? '[ ESC — voltar ao jogo ]'
       : '[ ESC / BACKSPACE — voltar ao menu ]'
     const backBtn = this.add.text(cx, GAME_HEIGHT - 10, backLabel, {
-      fontSize: '11px', color: '#ffffff', fontStyle: 'bold',
+      fontSize: '11px', color: '#ffffff', fontFamily: FONTS.main,
     }).setOrigin(0.5).setInteractive()
     this.tweens.add({ targets: backBtn, alpha: 0.35, duration: 700, yoyo: true, repeat: -1 })
 

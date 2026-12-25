@@ -1,4 +1,5 @@
 // src/scenes/AchievementsScene.ts
+import { FONTS } from '../ui/typography'
 import Phaser from 'phaser'
 import { ACHIEVEMENTS } from '../achievements/achievements'
 import { AchievementManager } from '../achievements/AchievementManager'
@@ -49,7 +50,7 @@ export class AchievementsScene extends Phaser.Scene {
     const total    = ACHIEVEMENTS.length
 
     this.add.text(GAME_WIDTH / 2, 18, '🏆 CONQUISTAS', {
-      fontSize: '20px', color: '#ffa040', fontStyle: 'bold',
+      fontSize: '20px', color: '#ffa040', fontFamily: FONTS.main,
     }).setOrigin(0.5, 0)
 
     this.add.text(GAME_WIDTH / 2, 42, `${unlocked} / ${total} desbloqueadas`, {
@@ -158,7 +159,7 @@ export class AchievementsScene extends Phaser.Scene {
     const titleStr  = isSecret ? '???' : def.title
     const titleColor = unlocked ? '#ffa040' : '#555555'
     const title = this.add.text(x + 36, y + 4, titleStr, {
-      fontSize: '10px', color: titleColor, fontStyle: 'bold',
+      fontSize: '10px', color: titleColor, fontFamily: FONTS.main,
     }).setAlpha(alpha)
     this._container.add(title)
 

@@ -118,7 +118,7 @@ export class LevelCompleteScene extends Phaser.Scene {
 
     const medalNameTxt = this.add.text(cx, 180, medal ? medalNameMap[medal] : '', textStyle(TYPE.small, {
       color: medal === 'gold' ? COLORS.gold : medal === 'silver' ? COLORS.silver : COLORS.bronze,
-      fontStyle: 'bold',
+      fontFamily: FONTS.main,
     })).setOrigin(0.5).setAlpha(0)
     this.tweens.add({ targets: medalNameTxt, alpha: 1, delay: 700, duration: 300 })
 
@@ -170,7 +170,7 @@ export class LevelCompleteScene extends Phaser.Scene {
     // Novo recorde
     if (isNewRecord) {
       const recordTxt = this.add.text(cx, panelY + panelH + 12, '🏆 Novo recorde! ↑', textStyle(TYPE.small, {
-        color: COLORS.link, fontStyle: 'bold',
+        color: COLORS.link, fontFamily: FONTS.main,
       })).setOrigin(0.5).setAlpha(0)
       this.tweens.add({ targets: recordTxt, alpha: 1, delay: 1800, duration: 400 })
     }
@@ -211,7 +211,7 @@ export class LevelCompleteScene extends Phaser.Scene {
         const badgeBg = this.add.rectangle(cx, 340, 320, 36, toNum(COLORS.gold), 0.15)
           .setScrollFactor(0).setAlpha(0)
         const badgeTxt = this.add.text(cx, 340, `🏆 World ${worldId} — 100% completo!`, textStyle(TYPE.body, {
-          fontSize: '15px', color: COLORS.gold, fontStyle: 'bold',
+          fontSize: '15px', color: COLORS.gold, fontFamily: FONTS.main,
           stroke: COLORS.bgDark, strokeThickness: 2,
         })).setOrigin(0.5).setScrollFactor(0).setAlpha(0)
         this.tweens.add({ targets: badgeBg,  alpha: 0.15, delay: 800, duration: 600 })
@@ -247,7 +247,7 @@ export class LevelCompleteScene extends Phaser.Scene {
 
         worldTransition.forEach((line, i) => {
           const t = this.add.text(cx, 130 + i * 52, line, textStyle(TYPE.body, {
-            fontSize: '15px', color: COLORS.gold, fontStyle: 'bold',
+            fontSize: '15px', color: COLORS.gold, fontFamily: FONTS.main,
             align: 'center', wordWrap: { width: GAME_WIDTH - 80 },
           })).setOrigin(0.5).setAlpha(0).setDepth(11)
           this.tweens.add({ targets: t, alpha: 1, delay: i * 600, duration: 300 })

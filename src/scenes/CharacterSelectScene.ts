@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { gameState, DogType } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
@@ -37,7 +38,7 @@ export class CharacterSelectScene extends Phaser.Scene {
 
     // ── Title ────────────────────────────────────────────────────────────
     this.add.text(cx, 16, 'ESCOLHA SUA CACHORRA', {
-      fontSize: '22px', color: '#ffffff', fontStyle: 'bold',
+      fontSize: '22px', color: '#ffffff', fontFamily: FONTS.main,
       stroke: '#000000', strokeThickness: 2,
     }).setOrigin(0.5)
 
@@ -75,8 +76,8 @@ export class CharacterSelectScene extends Phaser.Scene {
     this.tweens.add({ targets: cruellaSprite, y: PORTRAIT_CY - 6, duration: 1300, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 200 })
 
     // ── Names ─────────────────────────────────────────────────────────────
-    this.add.text(rayaX,    CONTENT_Y + 14, 'RAYA',    { fontSize: '20px', color: '#ff8888', fontStyle: 'bold' }).setOrigin(0.5)
-    this.add.text(cruellaX, CONTENT_Y + 14, 'CRUELLA', { fontSize: '20px', color: '#aaaaff', fontStyle: 'bold' }).setOrigin(0.5)
+    this.add.text(rayaX,    CONTENT_Y + 14, 'RAYA',    { fontSize: '20px', color: '#ff8888', fontFamily: FONTS.main }).setOrigin(0.5)
+    this.add.text(cruellaX, CONTENT_Y + 14, 'CRUELLA', { fontSize: '20px', color: '#aaaaff', fontFamily: FONTS.main }).setOrigin(0.5)
 
     // ── Playstyle badge ────────────────────────────────────────────────────
     this.add.text(rayaX,    CONTENT_Y + 34, '[ PEQUENA & ÁGIL — VELOCIDADE & DANO ]',  { fontSize: '7px', color: '#ffaa55' }).setOrigin(0.5)
@@ -96,14 +97,14 @@ export class CharacterSelectScene extends Phaser.Scene {
     RAYA_SKILLS.forEach((sk, i) => {
       const y = SKILL_START_Y + i * SKILL_STEP
       this.add.text(rayaX - 92, y,      sk.icon, { fontSize: '14px' })
-      this.add.text(rayaX - 68, y,      sk.name, { fontSize: '9px', color: sk.color, fontStyle: 'bold' })
+      this.add.text(rayaX - 68, y,      sk.name, { fontSize: '9px', color: sk.color, fontFamily: FONTS.main })
       this.add.text(rayaX - 68, y + 13, sk.desc, { fontSize: '7.5px', color: '#aaaaaa' })
     })
 
     CRUELLA_SKILLS.forEach((sk, i) => {
       const y = SKILL_START_Y + i * SKILL_STEP
       this.add.text(cruellaX - 92, y,      sk.icon, { fontSize: '14px' })
-      this.add.text(cruellaX - 68, y,      sk.name, { fontSize: '9px', color: sk.color, fontStyle: 'bold' })
+      this.add.text(cruellaX - 68, y,      sk.name, { fontSize: '9px', color: sk.color, fontFamily: FONTS.main })
       this.add.text(cruellaX - 68, y + 13, sk.desc, { fontSize: '7.5px', color: '#aaaaaa' })
     })
 
@@ -113,7 +114,7 @@ export class CharacterSelectScene extends Phaser.Scene {
 
     // ── Bottom buttons ────────────────────────────────────────────────────
     const confirmText = this.add.text(cx, GAME_HEIGHT - 50, 'ENTER — JOGAR', {
-      fontSize: '18px', color: '#ffff00', fontStyle: 'bold',
+      fontSize: '18px', color: '#ffff00', fontFamily: FONTS.main,
     }).setOrigin(0.5)
     this.tweens.add({ targets: confirmText, alpha: 0.3, duration: 600, yoyo: true, repeat: -1 })
 

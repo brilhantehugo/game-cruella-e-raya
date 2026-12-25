@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { SoundManager } from '../audio/SoundManager'
 import { gameState } from '../GameState'
@@ -37,7 +38,7 @@ export class HowToPlayScene extends Phaser.Scene {
 
     const title = (text: string) => {
       this.add.text(cx, y, text, {
-        fontSize: '24px', color: '#ff6b6b', fontStyle: 'bold',
+        fontSize: '24px', color: '#ff6b6b', fontFamily: FONTS.main,
         stroke: '#000000', strokeThickness: 2,
       }).setOrigin(0.5)
       y += 32
@@ -53,7 +54,7 @@ export class HowToPlayScene extends Phaser.Scene {
     const section = (icon: string, text: string) => {
       this.add.text(cx - 200, y, icon, { fontSize: '14px' })
       this.add.text(cx - 174, y, text, {
-        fontSize: '13px', color: '#ffff88', fontStyle: 'bold',
+        fontSize: '13px', color: '#ffff88', fontFamily: FONTS.main,
       })
       y += 20
     }
@@ -104,12 +105,12 @@ export class HowToPlayScene extends Phaser.Scene {
 
     // ── Abilities link ─────────────────────────────────────────────────────
     const abilitiesLink = this.add.text(cx, GAME_HEIGHT - 40, '[ A — VER HABILIDADES ↗ ]', {
-      fontSize: '14px', color: '#ff8fb0', fontStyle: 'bold',
+      fontSize: '14px', color: '#ff8fb0', fontFamily: FONTS.main,
     }).setOrigin(0.5).setInteractive({ useHandCursor: true })
 
     // ── Back button ──────────────────────────────────────────────────────
     const backBtn = this.add.text(cx, GAME_HEIGHT - 16, '[ ESC / BACKSPACE — VOLTAR ]', {
-      fontSize: '13px', color: '#ffffff', fontStyle: 'bold',
+      fontSize: '13px', color: '#ffffff', fontFamily: FONTS.main,
     }).setOrigin(0.5).setInteractive()
     this.tweens.add({ targets: backBtn, alpha: 0.35, duration: 750, yoyo: true, repeat: -1 })
 

@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT, TILE_SIZE } from '../constants'
 import type { GameScene } from './GameScene'
 import { cameraShake } from '../fx/cameraShake'
@@ -61,7 +62,7 @@ export class BossIntro {
         if (!scene.scene.isActive(KEYS.GAME)) return
         const header = scene.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2 - 10,
           bossData.header, {
-            fontSize: '20px', color: bossData.hColor, fontStyle: 'bold',
+            fontSize: '20px', color: bossData.hColor, fontFamily: FONTS.main,
             stroke: '#000000', strokeThickness: 4,
             backgroundColor: '#000000ee', padding: { x: 16, y: 8 },
           }).setOrigin(0.5).setScrollFactor(0).setDepth(20).setAlpha(0)

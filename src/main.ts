@@ -20,6 +20,10 @@ import { AchievementsScene } from './scenes/AchievementsScene'
 import { GAME_WIDTH, GAME_HEIGHT, PHYSICS } from './constants'
 import { SoundManager } from './audio/SoundManager'
 import { gameState } from './GameState'
+import { installDefaultFont } from './ui/defaultFont'
+
+// Pixelify Sans como fonte padrão de todo texto (antes de criar qualquer cena).
+installDefaultFont()
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,

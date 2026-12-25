@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, POWER_UP_DURATION } from '../constants'
 import { gameState } from '../GameState'
 
@@ -39,13 +40,13 @@ export class UIScene extends Phaser.Scene {
       this.heartImages.push(this.add.image(20 + i * 30, 22, KEYS.HEART).setScrollFactor(0).setScale(1.1))
     }
     this.scoreText = this.add.text(GAME_WIDTH - 10, 10, '0', {
-      fontSize: '14px', color: '#ffffff', fontStyle: 'bold'
+      fontSize: '14px', color: '#ffffff', fontFamily: FONTS.main
     }).setOrigin(1, 0).setScrollFactor(0)
     this.boneIcon = this.add.image(0, 17, KEYS.BONE)
       .setScrollFactor(0).setScale(1.0).setOrigin(1, 0.5)
     this._positionBoneIcon()
     this.dogText = this.add.text(GAME_WIDTH / 2, 10, 'RAYA', {
-      fontSize: '14px', color: '#ff6b6b', fontStyle: 'bold'
+      fontSize: '14px', color: '#ff6b6b', fontFamily: FONTS.main
     }).setOrigin(0.5, 0).setScrollFactor(0)
     this.cooldownBg  = this.add.rectangle(GAME_WIDTH / 2, 30, 60, 6, 0x444444).setScrollFactor(0)
     this.cooldownBar = this.add.rectangle(GAME_WIDTH / 2, 30, 60, 6, 0x44ff44).setScrollFactor(0)
@@ -61,7 +62,7 @@ export class UIScene extends Phaser.Scene {
       .setScrollFactor(0).setDepth(10)
 
     this.timerText = this.add.text(GAME_WIDTH / 2 + 80, 10, '', {
-      fontSize: '14px', color: '#ffffff', fontStyle: 'bold', fontFamily: 'monospace'
+      fontSize: '14px', color: '#ffffff', fontFamily: 'monospace'
     }).setScrollFactor(0)
 
     // Cooldown visual da habilidade (Shift)
@@ -254,11 +255,11 @@ export class UIScene extends Phaser.Scene {
       .setOrigin(0.5).setDepth(61).setScrollFactor(0).setAlpha(0)
 
     const labelTxt = this.add.text(x - 184, y - 10, 'Conquista Desbloqueada!', {
-      fontSize: '9px', color: '#ffa040', fontStyle: 'bold',
+      fontSize: '9px', color: '#ffa040', fontFamily: FONTS.main,
     }).setDepth(61).setScrollFactor(0).setAlpha(0)
 
     const titleTxt = this.add.text(x - 184, y, title, {
-      fontSize: '12px', color: '#ffffff', fontStyle: 'bold',
+      fontSize: '12px', color: '#ffffff', fontFamily: FONTS.main,
     }).setDepth(61).setScrollFactor(0).setAlpha(0)
 
     const descTxt = this.add.text(x - 184, y + 12, description, {

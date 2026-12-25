@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { gameState } from '../GameState'
 import { profileManager } from '../storage/ProfileManager'
@@ -63,7 +64,7 @@ export class WorldMapScene extends Phaser.Scene {
     const totalScore = profile?.totalScore ?? 0
 
     this.add.text(GAME_WIDTH / 2, 24, 'MAPA DO MUNDO', {
-      fontSize: '22px', color: '#ffdd88', fontStyle: 'bold',
+      fontSize: '22px', color: '#ffdd88', fontFamily: FONTS.main,
       stroke: '#000000', strokeThickness: 3,
     }).setOrigin(0.5)
 
@@ -225,7 +226,7 @@ export class WorldMapScene extends Phaser.Scene {
 
     // Título
     container.add(this.add.text(0, -H / 2 + 20, '⚡ Upgrades Permanentes', {
-      fontSize: '16px', color: '#ffdd88', fontStyle: 'bold',
+      fontSize: '16px', color: '#ffdd88', fontFamily: FONTS.main,
     }).setOrigin(0.5))
 
     // Bones disponíveis

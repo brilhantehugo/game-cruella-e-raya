@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { gameState } from '../GameState'
 import { profileManager } from '../storage/ProfileManager'
@@ -93,7 +94,7 @@ export class EndingScene extends Phaser.Scene {
     // ── Momento 2: Estatísticas ───────────────────────────────────────────
     const m2 = this.add.container(0, 0).setAlpha(0)
     m2.add(this.add.text(cx, 36, '📊 ESTATÍSTICAS', {
-      fontSize: '20px', color: '#ffdd88', fontStyle: 'bold',
+      fontSize: '20px', color: '#ffdd88', fontFamily: FONTS.main,
     }).setOrigin(0.5))
 
     const px = cx - 150, py = 68, pw = 300, ph = 220
@@ -123,14 +124,14 @@ export class EndingScene extends Phaser.Scene {
       }))
 
     m2.add(this.add.text(cx, GAME_HEIGHT - 28, '[ ENTER — Créditos ]', {
-      fontSize: '13px', color: '#aaaaff', fontStyle: 'bold',
+      fontSize: '13px', color: '#aaaaff', fontFamily: FONTS.main,
     }).setOrigin(0.5))
     containers.push(m2)
 
     // ── Momento 3: Créditos ───────────────────────────────────────────────
     const m3 = this.add.container(0, 0).setAlpha(0)
     m3.add(this.add.text(cx, 100, 'Fim.', {
-      fontSize: '52px', color: '#ffffff', fontStyle: 'bold',
+      fontSize: '52px', color: '#ffffff', fontFamily: FONTS.main,
     }).setOrigin(0.5))
     m3.add(this.add.text(cx, 180, 'Obrigado por jogar Cruella & Raya!', {
       fontSize: '16px', color: '#ffe81f', align: 'center',
@@ -138,11 +139,11 @@ export class EndingScene extends Phaser.Scene {
 
     const replayBtn = this.add.text(cx - 110, GAME_HEIGHT - 28,
       '[ ENTER — Jogar de Novo ]', {
-        fontSize: '13px', color: '#ffffff', fontStyle: 'bold',
+        fontSize: '13px', color: '#ffffff', fontFamily: FONTS.main,
       }).setOrigin(0.5).setInteractive()
     const mapBtn = this.add.text(cx + 110, GAME_HEIGHT - 28,
       '[ M — Mapa do Mundo ]', {
-        fontSize: '13px', color: '#aaaaff', fontStyle: 'bold',
+        fontSize: '13px', color: '#aaaaff', fontFamily: FONTS.main,
       }).setOrigin(0.5).setInteractive()
     this.tweens.add({ targets: replayBtn, alpha: 0.35, duration: 650, yoyo: true, repeat: -1 })
     this.tweens.add({ targets: mapBtn,    alpha: 0.35, duration: 650, yoyo: true, repeat: -1, delay: 120 })

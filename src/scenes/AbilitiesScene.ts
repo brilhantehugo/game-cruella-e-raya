@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { gameState, DogType } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
@@ -37,7 +38,7 @@ export class AbilitiesScene extends Phaser.Scene {
 
     // Título
     this.add.text(cx, 26, 'HABILIDADES', {
-      fontSize: '24px', color: '#ff6b6b', fontStyle: 'bold',
+      fontSize: '24px', color: '#ff6b6b', fontFamily: FONTS.main,
       stroke: '#000000', strokeThickness: 2,
     }).setOrigin(0.5)
 
@@ -73,7 +74,7 @@ export class AbilitiesScene extends Phaser.Scene {
     this.add.sprite(x - w / 2 + 24, y, meta.key, 0).setScale(1.1)
     // nome
     this.add.text(x - w / 2 + 48, y, meta.name, {
-      fontSize: '15px', color: meta.hex, fontStyle: 'bold',
+      fontSize: '15px', color: meta.hex, fontFamily: FONTS.main,
     }).setOrigin(0, 0.5)
 
     const hit = this.add.rectangle(x, y, w, h, 0, 0).setInteractive({ useHandCursor: true })
@@ -151,11 +152,11 @@ export class AbilitiesScene extends Phaser.Scene {
 
     // Rótulo do slot
     add(this.add.text(x + 14, stageBottom + 10, card.slot.toUpperCase(), {
-      fontSize: '10px', color: '#8888aa', fontStyle: 'bold',
+      fontSize: '10px', color: '#8888aa', fontFamily: FONTS.main,
     }))
     // Nome
     add(this.add.text(x + 14, stageBottom + 26, card.name, {
-      fontSize: '16px', color: meta.hex, fontStyle: 'bold',
+      fontSize: '16px', color: meta.hex, fontFamily: FONTS.main,
     }))
     // Descrição
     add(this.add.text(x + 14, stageBottom + 50, card.desc, {

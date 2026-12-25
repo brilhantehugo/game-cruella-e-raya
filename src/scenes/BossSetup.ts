@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT, SCORING } from '../constants'
 import { gameState } from '../GameState'
 import { Enemy } from '../entities/Enemy'
@@ -77,7 +78,7 @@ export class BossSetup {
       }
       const msg = scene.add.text(GAME_WIDTH / 2, GAME_HEIGHT / 2,
         '✓ Caminho livre! Vá para a saída!', {
-        fontSize: '18px', color: '#22ffcc', fontStyle: 'bold',
+        fontSize: '18px', color: '#22ffcc', fontFamily: FONTS.main,
         stroke: '#000000', strokeThickness: 3,
         backgroundColor: '#000000aa', padding: { x: 14, y: 8 },
       }).setOrigin(0.5).setScrollFactor(0).setDepth(20).setAlpha(0)
