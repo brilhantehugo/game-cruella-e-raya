@@ -4,6 +4,7 @@ import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { gameState, DogType } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
 import { ensureDogAnims } from '../entities/dogAnimations'
+import { drawScreenChrome } from '../ui/screen'
 import { abilityCardsFor, AbilityCard } from '../data/characterAbilities'
 
 interface DogMeta { key: string; name: string; color: number; hex: string; scale: number }
@@ -33,18 +34,14 @@ export class AbilitiesScene extends Phaser.Scene {
 
   create(): void {
     ensureDogAnims(this)
-    this.cameras.main.setBackgroundColor('#0a0a1a')
     const cx = GAME_WIDTH / 2
 
-    // Título
-    this.add.text(cx, 26, 'HABILIDADES', {
-      fontSize: '24px', color: '#ff6b6b', fontFamily: FONTS.main,
-      stroke: '#000000', strokeThickness: 2,
-    }).setOrigin(0.5)
-
-    const rule = this.add.graphics()
-    rule.lineStyle(1, 0xff6b6b, 0.2)
-    rule.strokeLineShape(new Phaser.Geom.Line(40, 48, GAME_WIDTH - 40, 48))
+    drawScreenChrome(this, {
+      title: 'HABILIDADES',
+      titleColor: '#ff6b6b',
+      footerRule: false,
+      onBack: () => { SoundManager.play('swap'); this.scene.start(this._from) },
+    })
 
     // Pílulas de personagem (retrato + nome)
     this._buildPill('raya',    cx - 95, 74)
@@ -52,15 +49,6 @@ export class AbilitiesScene extends Phaser.Scene {
 
     // Cards da cachorra selecionada
     this._renderCards()
-
-    // Voltar
-    const back = this.add.text(cx, GAME_HEIGHT - 16, '[ ESC — VOLTAR ]', {
-      fontSize: '13px', color: '#aaaaff',
-    }).setOrigin(0.5).setInteractive({ useHandCursor: true })
-    const goBack = () => { SoundManager.play('swap'); this.scene.start(this._from) }
-    back.on('pointerdown', goBack)
-    this.input.keyboard!.once('keydown-ESC', goBack)
-    this.input.keyboard!.once('keydown-BACKSPACE', goBack)
   }
 
   private _buildPill(dog: DogType, x: number, y: number): void {

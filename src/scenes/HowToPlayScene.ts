@@ -3,35 +3,15 @@ import { FONTS } from '../ui/typography'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { SoundManager } from '../audio/SoundManager'
 import { gameState } from '../GameState'
+import { drawScreenBackdrop } from '../ui/screen'
 
 export class HowToPlayScene extends Phaser.Scene {
   private _mKey!: Phaser.Input.Keyboard.Key
   constructor() { super(KEYS.HOW_TO_PLAY) }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#0a0a1a')
+    drawScreenBackdrop(this)
     const cx = GAME_WIDTH / 2
-
-    // ── Faint starfield ──────────────────────────────────────────────────
-    const starGfx = this.add.graphics()
-    for (let i = 0; i < 60; i++) {
-      const a = Phaser.Math.FloatBetween(0.05, 0.2)
-      starGfx.fillStyle(0xffffff, a)
-      starGfx.fillCircle(
-        Phaser.Math.Between(0, GAME_WIDTH),
-        Phaser.Math.Between(0, GAME_HEIGHT),
-        Phaser.Math.FloatBetween(0.5, 1.5)
-      )
-    }
-
-    // ── Corner brackets ──────────────────────────────────────────────────
-    const frame = this.add.graphics()
-    frame.lineStyle(2, 0xff6b6b, 0.4)
-    const bx = 10, by = 10, blen = 22
-    frame.strokePoints([{ x: bx + blen, y: by }, { x: bx, y: by }, { x: bx, y: by + blen }], false)
-    frame.strokePoints([{ x: GAME_WIDTH - bx - blen, y: by }, { x: GAME_WIDTH - bx, y: by }, { x: GAME_WIDTH - bx, y: by + blen }], false)
-    frame.strokePoints([{ x: bx, y: GAME_HEIGHT - by - blen }, { x: bx, y: GAME_HEIGHT - by }, { x: bx + blen, y: GAME_HEIGHT - by }], false)
-    frame.strokePoints([{ x: GAME_WIDTH - bx, y: GAME_HEIGHT - by - blen }, { x: GAME_WIDTH - bx, y: GAME_HEIGHT - by }, { x: GAME_WIDTH - bx - blen, y: GAME_HEIGHT - by }], false)
 
     // ── Content helpers ──────────────────────────────────────────────────
     let y = 26

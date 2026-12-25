@@ -1,5 +1,7 @@
 import Phaser from 'phaser'
 import { FONTS } from '../ui/typography'
+import { COLORS } from '../ui/theme'
+import { drawScreenChrome } from '../ui/screen'
 import { KEYS, GAME_WIDTH, GAME_HEIGHT } from '../constants'
 import { profileManager } from '../storage/ProfileManager'
 import { ALL_LEVELS } from '../levels'
@@ -9,16 +11,14 @@ export class GalleryScene extends Phaser.Scene {
   constructor() { super(KEYS.GALLERY) }
 
   create(): void {
-    this.cameras.main.setBackgroundColor('#0a0a1a')
-
     const cx = GAME_WIDTH / 2
 
-    this.add.text(cx, 28, 'GALERIA DE OSSOS DOURADOS', {
-      fontSize: '26px', color: '#ffd700', fontFamily: FONTS.main,
-      stroke: '#000000', strokeThickness: 3,
-    }).setOrigin(0.5)
-
-    this.add.rectangle(cx, 52, GAME_WIDTH - 60, 1, 0x443300)
+    drawScreenChrome(this, {
+      title: 'GALERIA DE OSSOS DOURADOS',
+      titleColor: COLORS.gold,
+      hint: '[ ESC / BACKSPACE — VOLTAR ]',
+      onBack: () => this.scene.start(KEYS.MENU),
+    })
 
     // ── Ossos dourados por mundo (lidos do perfil ativo) ───────────────────────
     const profile = profileManager.getActive()
@@ -88,22 +88,5 @@ export class GalleryScene extends Phaser.Scene {
       this.add.text(ix + 28, iy + 16, item.desc,  { fontSize: '11px', color: '#aaaaaa' })
     })
 
-    // ── Back ────────────────────────────────────────────────────────────────────
-    const backBtn = this.add.text(cx, GAME_HEIGHT - 20, '[ ESC / BACKSPACE — VOLTAR ]', {
-      fontSize: '13px', color: '#ffffff'
-    }).setOrigin(0.5).setInteractive()
-
-    this.tweens.add({ targets: backBtn, alpha: 0.4, duration: 700, yoyo: true, repeat: -1 })
-
-    const goBack = () => { this.scene.start(KEYS.MENU) }
-    const kb = this.input.keyboard!
-    kb.on('keydown-BACKSPACE', goBack)
-    kb.on('keydown-ESC', goBack)
-    backBtn.on('pointerdown', goBack)
-
-    this.events.once('shutdown', () => {
-      kb.off('keydown-BACKSPACE', goBack)
-      kb.off('keydown-ESC', goBack)
-    })
   }
 }

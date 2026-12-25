@@ -5,6 +5,7 @@ import { ACHIEVEMENTS } from '../achievements/achievements'
 import { AchievementManager } from '../achievements/AchievementManager'
 import { profileManager } from '../storage/ProfileManager'
 import { AchievementDef, AchievementCategory } from '../achievements/AchievementDef'
+import { drawScreenBackdrop } from '../ui/screen'
 
 const GAME_WIDTH  = 800
 const GAME_HEIGHT = 450
@@ -40,7 +41,7 @@ export class AchievementsScene extends Phaser.Scene {
   // ── Background ────────────────────────────────────────────────────────
 
   private _drawBackground(): void {
-    this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x07071a)
+    drawScreenBackdrop(this, { accent: 0xffa040 })
   }
 
   // ── Header ────────────────────────────────────────────────────────────
