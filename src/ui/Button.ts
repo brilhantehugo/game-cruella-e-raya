@@ -9,6 +9,7 @@ interface ButtonOpts {
   key?: string          // ex.: 'ENTER'
   onClick: () => void
   width?: number        // largura fixa; sem ela, ajusta ao label
+  keyCap?: string       // letra em "keycap" à esquerda (ex.: 'G'); desambigua o C de Pixelify Sans
 }
 
 const PADDING_X = 20
@@ -17,12 +18,18 @@ const RADIUS = 8
 const SHADOW_OFFSET = 3
 const TWEEN_MS = 80
 const MIN_LABEL_SCALE = 0.7 // abaixo disso o texto fica ilegível
+// Keycap (chip da tecla de atalho) ──────────────────────────────────────────
+const CAP_SIZE = 24
+const CAP_RADIUS = 5
+const CAP_GAP = 12
 
 export class Button extends Phaser.GameObjects.Container {
   private readonly variant: ButtonVariant
   private readonly onClick: () => void
   private readonly panel: Phaser.GameObjects.Graphics
   private readonly label: Phaser.GameObjects.Text
+  private readonly keyCap?: string
+  private readonly keyCapText?: Phaser.GameObjects.Text
   private readonly keyEvent?: string
   private visualState: ButtonVisualState = 'idle'
   private scaleTween?: Phaser.Tweens.Tween
@@ -32,18 +39,29 @@ export class Button extends Phaser.GameObjects.Container {
     this.variant = opts.variant ?? 'secondary'
     this.onClick = opts.onClick
 
+    this.keyCap = opts.keyCap
     this.panel = scene.add.graphics()
     const { text: color } = buttonColors(this.variant, this.visualState)
-    this.label = scene.add.text(0, 0, label, textStyle(TYPE.button, { color })).setOrigin(0.5)
+    this.label = scene.add.text(0, 0, label, textStyle(TYPE.button, { color }))
+      .setOrigin(this.keyCap ? 0 : 0.5, 0.5)
     this.add([this.panel, this.label])
+
+    if (this.keyCap) {
+      // Chip da tecla: letra sempre legível, independente do glyph da fonte.
+      this.keyCapText = scene.add.text(0, 0, this.keyCap, textStyle(TYPE.button, { color }))
+        .setOrigin(0.5)
+      this.add(this.keyCapText)
+    }
 
     // Largura fixa: encolhe o label (nunca amplia) para caber dentro do painel.
     if (opts.width !== undefined) {
-      const available = opts.width - PADDING_X * 2
+      const reserved = this.keyCap ? PADDING_X * 2 + CAP_SIZE + CAP_GAP : PADDING_X * 2
+      const available = opts.width - reserved
       this.label.setScale(Math.max(MIN_LABEL_SCALE, Math.min(1, available / this.label.width)))
     }
 
     this.setSize(opts.width ?? this.label.width + PADDING_X * 2, this.label.height + PADDING_Y * 2)
+    this.layoutContents()
     this.setInteractive({ useHandCursor: true })
     this.on('pointerover', this.handleOver)
     this.on('pointerout', this.handleOut)
@@ -113,9 +131,21 @@ export class Button extends Phaser.GameObjects.Container {
     }
   }
 
+  // Posiciona label (e keycap) dentro do container de largura fixa.
+  private layoutContents(): void {
+    const left = -this.width / 2
+    if (this.keyCap && this.keyCapText) {
+      this.keyCapText.setPosition(left + PADDING_X + CAP_SIZE / 2, 0)
+      this.label.setPosition(left + PADDING_X + CAP_SIZE + CAP_GAP, 0)
+    } else {
+      this.label.setPosition(0, 0)
+    }
+  }
+
   private redraw(): void {
     const { fill, stroke, text } = buttonColors(this.variant, this.visualState)
     this.label.setColor(text)
+    this.keyCapText?.setColor(text)
     this.panel.clear()
 
     const { width, height } = this
@@ -123,16 +153,25 @@ export class Button extends Phaser.GameObjects.Container {
     const top = -height / 2
 
     if (fill !== null) {
-      if (this.variant === 'primary') {
-        this.panel.fillStyle(0x000000, 0.4)
-        this.panel.fillRoundedRect(left, top + SHADOW_OFFSET, width, height, RADIUS)
-      }
+      const shadowAlpha = this.variant === 'primary' ? 0.4 : 0.28
+      this.panel.fillStyle(0x000000, shadowAlpha)
+      this.panel.fillRoundedRect(left, top + SHADOW_OFFSET, width, height, RADIUS)
       this.panel.fillStyle(fill)
       this.panel.fillRoundedRect(left, top, width, height, RADIUS)
     }
     if (stroke !== null) {
       this.panel.lineStyle(2, stroke)
       this.panel.strokeRoundedRect(left, top, width, height, RADIUS)
+    }
+
+    // Chip da tecla de atalho ────────────────────────────────────────────────
+    if (this.keyCap && stroke !== null) {
+      const capX = left + PADDING_X
+      const capY = -CAP_SIZE / 2
+      this.panel.fillStyle(0x000000, 0.35)
+      this.panel.fillRoundedRect(capX, capY, CAP_SIZE, CAP_SIZE, CAP_RADIUS)
+      this.panel.lineStyle(1, stroke)
+      this.panel.strokeRoundedRect(capX, capY, CAP_SIZE, CAP_SIZE, CAP_RADIUS)
     }
   }
 }

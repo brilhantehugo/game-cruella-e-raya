@@ -16,10 +16,10 @@ const PALETTE: Record<ButtonVariant, Record<ButtonVisualState, ButtonColors>> = 
     disabled: { fill: 0x6b6440, stroke: null, text: COLORS.textLo }, // dourado apagado
   },
   secondary: {
-    idle:     { fill: null, stroke: 0x3a3a5c, text: COLORS.textMid }, // contorno ardósia discreto
-    hover:    { fill: null, stroke: COLORS.panelStroke, text: COLORS.textHi },
-    press:    { fill: null, stroke: COLORS.panelStroke, text: COLORS.textHi },
-    disabled: { fill: null, stroke: 0x2a2a3e, text: COLORS.textFaint },
+    idle:     { fill: 0x20203c, stroke: 0x3a3a5c, text: COLORS.textMid }, // card ardósia
+    hover:    { fill: 0x2c2c50, stroke: COLORS.panelStroke, text: COLORS.textHi },
+    press:    { fill: 0x26264a, stroke: COLORS.panelStroke, text: COLORS.textHi },
+    disabled: { fill: 0x161628, stroke: 0x2a2a3e, text: COLORS.textFaint },
   },
   text: {
     idle:     { fill: null, stroke: null, text: COLORS.link },

@@ -8,8 +8,8 @@ describe('buttonColors', () => {
     expect(c.fill).toBe(0xffd700)
     expect(c.text).toBe('#2a2306')
   })
-  it('secondary idle = sem fill, contorno; hover acende borda verde', () => {
-    expect(buttonColors('secondary', 'idle').fill).toBeNull()
+  it('secondary idle = card com fill e contorno; hover acende borda verde', () => {
+    expect(buttonColors('secondary', 'idle').fill).not.toBeNull()
     expect(buttonColors('secondary', 'hover').stroke).toBe(COLORS.panelStroke)
   })
   it('text variant = sem fill nem borda, cor de link', () => {

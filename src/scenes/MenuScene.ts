@@ -123,10 +123,11 @@ export class MenuScene extends Phaser.Scene {
     haloGfx.fillEllipse(GAME_WIDTH / 2, 120, 520, 90)
 
     // ── Title (floats) ──────────────────────────────────────────────────
+    // Sem contorno branco grosso: ele fechava a abertura do "C" (lia-se ORUELLA).
+    // Usamos uma sombra dura em pixel para dar peso sem fechar os glyphs.
     const title = this.add.text(GAME_WIDTH / 2, 120, 'CRUELLA & RAYA', textStyle(TYPE.title, {
       color: COLORS.rayaText,
-      stroke: COLORS.textHi,
-      strokeThickness: 4,
+      shadow: { offsetX: 0, offsetY: 4, color: '#0a0a1a', fill: true, stroke: false, blur: 0 },
     })).setOrigin(0.5)
 
     this.tweens.add({
@@ -171,11 +172,11 @@ export class MenuScene extends Phaser.Scene {
       { key: 'P', label: 'Trocar Perfil', onClick: goTo(KEYS.PROFILE_SELECT) },
       { key: 'C', label: 'Conquistas',    onClick: goTo('AchievementsScene') },
     ]
-    const colW = 168, gap = 8
+    const colW = 172, gap = 10
     entries.forEach(({ key, label, onClick }, i) => {
       const x = GAME_WIDTH / 2 + (i % 3 - 1) * (colW + gap)
-      const y = 308 + Math.floor(i / 3) * 46
-      new Button(this, x, y, `${key} · ${label}`, { variant: 'secondary', key, width: colW, onClick })
+      const y = 308 + Math.floor(i / 3) * 48
+      new Button(this, x, y, label, { variant: 'secondary', key, keyCap: key, width: colW, onClick })
     })
 
     new Button(this, GAME_WIDTH / 2, 423, 'S · Configurações', {
