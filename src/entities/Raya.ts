@@ -4,6 +4,7 @@ import { gameState } from '../GameState'
 import { SoundManager } from '../audio/SoundManager'
 import { ensureDogAnims } from './dogAnimations'
 import { DashHitTracker } from '../systems/DashHitTracker'
+import { stretchJump, squashLand } from './juice'
 
 export class Raya extends Phaser.Physics.Arcade.Sprite {
   private jumpsLeft: number = 2
@@ -11,6 +12,7 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
   private dashCooldown: boolean = false
   private readonly _dashHits = new DashHitTracker()
   private wasGrounded: boolean = false
+  private _wasAirborne: boolean = false
   private _coyoteUntil: number = 0
   private _jumpBufferUntil: number = 0
   private _jumpCut: boolean = false
@@ -62,8 +64,13 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
         this.jumpsLeft = 1
         SoundManager.play('jump')
         this.emit('jumped')
+        stretchJump(this)
+      } else if (this._wasAirborne) {
+        squashLand(this)
       }
+      this._wasAirborne = false
     }
+    if (!onGround) this._wasAirborne = true
     // Coyote time: define janela ao sair do chão sem pular
     if (!onGround && this.wasGrounded) {
       this._coyoteUntil = this.scene.time.now + 80
@@ -109,6 +116,7 @@ export class Raya extends Phaser.Physics.Arcade.Sprite {
       }
       SoundManager.play(this.jumpsLeft === 0 ? 'doubleJump' : 'jump')
       this.emit('jumped')
+      stretchJump(this)
     }
 
     // Variable jump: soltar espaço enquanto sobe corta o pulo (once per jump)

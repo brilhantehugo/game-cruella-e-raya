@@ -4,12 +4,14 @@ import { gameState } from '../GameState'
 import { Enemy } from './Enemy'
 import { SoundManager } from '../audio/SoundManager'
 import { ensureDogAnims } from './dogAnimations'
+import { stretchJump, squashLand } from './juice'
 
 export class Cruella extends Phaser.Physics.Arcade.Sprite {
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
   private shiftKey!: Phaser.Input.Keyboard.Key
   private barkCooldown: boolean = false
   private _wasGrounded: boolean = false
+  private _wasAirborne: boolean = false
   private _coyoteUntil: number = 0
   private _jumpBufferUntil: number = 0
   private _jumpCut: boolean = false
@@ -66,13 +68,18 @@ export class Cruella extends Phaser.Physics.Arcade.Sprite {
           : PHYSICS.JUMP_VELOCITY
         this.setVelocityY(jumpVel)
         SoundManager.play('jump')
+        stretchJump(this)
+      } else if (this._wasAirborne) {
+        squashLand(this)
       }
+      this._wasAirborne = false
     }
 
     // Saiu do chão sem pular → ativa coyote time
     if (!onGround && this._wasGrounded) {
       this._coyoteUntil = now + 80
     }
+    if (!onGround) this._wasAirborne = true
     this._wasGrounded = onGround
 
     // Jump buffer: registrar intenção de pulo
@@ -91,6 +98,7 @@ export class Cruella extends Phaser.Physics.Arcade.Sprite {
         : PHYSICS.JUMP_VELOCITY
       this.setVelocityY(jumpVel)
       SoundManager.play('jump')
+      stretchJump(this)
     }
 
     // Variable jump: soltar espaço enquanto sobe corta o pulo (uma vez por pulo)
