@@ -68,11 +68,18 @@ export class AchievementsScene extends Phaser.Scene {
     }
 
     // Botão voltar
+    const goBack = () => this.scene.start('MenuScene')
     const back = this.add.text(16, 16, '← Voltar', {
       fontSize: '13px', color: '#ffa040',
     }).setInteractive({ useHandCursor: true })
-    back.on('pointerup', () => {
-      this.scene.start('MenuScene')
+    back.on('pointerup', goBack)
+
+    const kb = this.input.keyboard!
+    kb.on('keydown-ESC', goBack)
+    kb.on('keydown-BACKSPACE', goBack)
+    this.events.once('shutdown', () => {
+      kb.off('keydown-ESC', goBack)
+      kb.off('keydown-BACKSPACE', goBack)
     })
   }
 
