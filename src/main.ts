@@ -21,9 +21,13 @@ import { GAME_WIDTH, GAME_HEIGHT, PHYSICS } from './constants'
 import { SoundManager } from './audio/SoundManager'
 import { gameState } from './GameState'
 import { installDefaultFont } from './ui/defaultFont'
+import { loadSettings, saveSettings } from './storage/SettingsStorage'
 
 // Pixelify Sans como fonte padrão de todo texto (antes de criar qualquer cena).
 installDefaultFont()
+
+// Preferências de áudio/acessibilidade persistidas — aplica antes de qualquer cena.
+loadSettings()
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -70,5 +74,6 @@ new Phaser.Game(config)
 window.addEventListener('keydown', (e: KeyboardEvent) => {
   if ((e.key === 'm' || e.key === 'M') && !e.repeat) {
     SoundManager.setMuted(!gameState.muted)
+    saveSettings()
   }
 })

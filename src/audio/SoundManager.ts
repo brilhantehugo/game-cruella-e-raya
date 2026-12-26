@@ -36,7 +36,7 @@ function playTone(
   osc.type = type
   osc.frequency.setValueAtTime(freqStart, now)
   if (freqEnd !== freqStart) osc.frequency.linearRampToValueAtTime(freqEnd, now + dur)
-  gain.gain.setValueAtTime(gainVal, now)
+  gain.gain.setValueAtTime(gainVal * gameState.sfxVolume, now)
   gain.gain.exponentialRampToValueAtTime(0.001, now + dur)
   osc.connect(gain)
   gain.connect(c.destination)
@@ -54,7 +54,7 @@ function playArpeggio(freqs: number[], noteDurMs: number, gainVal = 0.22): void 
     const gain = c.createGain()
     osc.type = 'sine'
     osc.frequency.value = freq
-    gain.gain.setValueAtTime(gainVal, t)
+    gain.gain.setValueAtTime(gainVal * gameState.sfxVolume, t)
     gain.gain.exponentialRampToValueAtTime(0.001, t + dur)
     osc.connect(gain)
     gain.connect(c.destination)
@@ -74,7 +74,7 @@ function playNoise(durationMs: number, gainVal = 0.15): void {
   const src = c.createBufferSource()
   src.buffer = buf
   const gain = c.createGain()
-  gain.gain.setValueAtTime(gainVal, c.currentTime)
+  gain.gain.setValueAtTime(gainVal * gameState.sfxVolume, c.currentTime)
   gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur)
   src.connect(gain)
   gain.connect(c.destination)
@@ -378,7 +378,7 @@ function _runProc(mel: PBeat[], bass: PBeat[], bpm: number, loop: number): void 
   // Garante que o nó mestre existe antes de agendar notas
   if (!_procGainNode) {
     _procGainNode = c.createGain()
-    _procGainNode.gain.value = 1
+    _procGainNode.gain.value = gameState.musicVolume
     _procGainNode.connect(c.destination)
   }
 
@@ -419,23 +419,24 @@ export const SoundManager = {
         if (gameState.sfxMuted) break
         const c = getCtx()
         const now = c.currentTime
+        const vol = gameState.sfxVolume
         // Camada 1: rumble grave
         const o1 = c.createOscillator(); const g1 = c.createGain()
         o1.type = 'square'; o1.frequency.setValueAtTime(110, now)
         o1.frequency.linearRampToValueAtTime(65, now + 0.35)
-        g1.gain.setValueAtTime(0.38, now); g1.gain.exponentialRampToValueAtTime(0.001, now + 0.35)
+        g1.gain.setValueAtTime(0.38 * vol, now); g1.gain.exponentialRampToValueAtTime(0.001, now + 0.35)
         o1.connect(g1); g1.connect(c.destination); o1.start(now); o1.stop(now + 0.35)
         // Camada 2: latido médio
         const o2 = c.createOscillator(); const g2 = c.createGain()
         o2.type = 'square'; o2.frequency.setValueAtTime(260, now)
         o2.frequency.linearRampToValueAtTime(175, now + 0.22)
-        g2.gain.setValueAtTime(0.32, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.22)
+        g2.gain.setValueAtTime(0.32 * vol, now); g2.gain.exponentialRampToValueAtTime(0.001, now + 0.22)
         o2.connect(g2); g2.connect(c.destination); o2.start(now); o2.stop(now + 0.22)
         // Camada 3: yip agudo (atrasado 55ms — reforço)
         const o3 = c.createOscillator(); const g3 = c.createGain()
         o3.type = 'triangle'; o3.frequency.setValueAtTime(950, now + 0.055)
         o3.frequency.linearRampToValueAtTime(480, now + 0.055 + 0.18)
-        g3.gain.setValueAtTime(0.22, now + 0.055); g3.gain.exponentialRampToValueAtTime(0.001, now + 0.055 + 0.18)
+        g3.gain.setValueAtTime(0.22 * vol, now + 0.055); g3.gain.exponentialRampToValueAtTime(0.001, now + 0.055 + 0.18)
         o3.connect(g3); g3.connect(c.destination); o3.start(now + 0.055); o3.stop(now + 0.055 + 0.18)
         break
       }
@@ -448,7 +449,7 @@ export const SoundManager = {
     if (_currentBgm) { _currentBgm.stop(); _currentBgm.destroy(); _currentBgm = null }
     if (gameState.musicMuted) return
     try {
-      _currentBgm = scene.sound.add(key, { loop, volume: 0.5 })
+      _currentBgm = scene.sound.add(key, { loop, volume: 0.5 * gameState.musicVolume })
       _currentBgm.play()
     } catch {
       _currentBgm = null
@@ -466,7 +467,7 @@ export const SoundManager = {
     // Cria nó mestre novo para esta sessão (notas antigas vão para o nó antigo que está em 0)
     const c = getCtx()
     _procGainNode = c.createGain()
-    _procGainNode.gain.value = 1
+    _procGainNode.gain.value = gameState.musicVolume
     _procGainNode.connect(c.destination)
     const map: Record<string, [PBeat[], PBeat[], number, number]> = {
       menu:     [_MENU_MEL,     _MENU_BASS,     _MENU_BPM,     _MENU_LOOP],
@@ -504,6 +505,24 @@ export const SoundManager = {
     gameState.sfxMuted = muted   // SFX checam o flag em cada play; nada a parar/retomar
   },
 
+  /** Volume dos efeitos (0..1). SFX leem o valor a cada play; nada a atualizar ao vivo. */
+  setSfxVolume(v: number): void {
+    gameState.sfxVolume = Math.max(0, Math.min(1, v))
+  },
+
+  /** Volume da música (0..1). Aplica ao vivo no nó procedural e no BGM em MP3. */
+  setMusicVolume(v: number): void {
+    const vol = Math.max(0, Math.min(1, v))
+    gameState.musicVolume = vol
+    if (_procGainNode) {
+      try { _procGainNode.gain.value = vol } catch { /* contexto fechado */ }
+    }
+    if (_currentBgm && 'setVolume' in _currentBgm) {
+      try { (_currentBgm as Phaser.Sound.BaseSound & { setVolume(v: number): void }).setVolume(0.5 * vol) }
+      catch { /* som já destruído */ }
+    }
+  },
+
   _applyMusicMute(muted: boolean): void {
     if (muted) {
       if (_currentBgm) { _currentBgm.stop(); _currentBgm.destroy(); _currentBgm = null }
@@ -512,7 +531,7 @@ export const SoundManager = {
     } else if (_lastBgmKey && _lastBgmScene) {
       // Retoma MP3
       try {
-        _currentBgm = _lastBgmScene.sound.add(_lastBgmKey, { loop: _lastBgmLoop, volume: 0.5 })
+        _currentBgm = _lastBgmScene.sound.add(_lastBgmKey, { loop: _lastBgmLoop, volume: 0.5 * gameState.musicVolume })
         _currentBgm.play()
       } catch {
         _currentBgm = null; _lastBgmKey = null; _lastBgmScene = null
@@ -522,7 +541,7 @@ export const SoundManager = {
       _procActive = true
       const c2 = getCtx()
       _procGainNode = c2.createGain()
-      _procGainNode.gain.value = 1
+      _procGainNode.gain.value = gameState.musicVolume
       _procGainNode.connect(c2.destination)
       const map: Record<string, [PBeat[], PBeat[], number, number]> = {
         menu:     [_MENU_MEL,     _MENU_BASS,     _MENU_BPM,     _MENU_LOOP],

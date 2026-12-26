@@ -27,7 +27,10 @@ export class GameState {
   currentLevel: string = '1-1'
   sfxMuted: boolean = false
   musicMuted: boolean = false
+  sfxVolume: number = 1      // 0..1 — multiplicador de ganho dos efeitos
+  musicVolume: number = 1    // 0..1 — multiplicador de ganho da música
   reducedMotion: boolean = false
+  screenShake: boolean = true // tremor de câmera (independente de reducedMotion)
   abilityUsedAt: number = 0      // timestamp do último uso da habilidade especial
   abilityCooldownMs: number = 800 // duração do cooldown em ms (800 Raya, 1500 Cruella)
   sessionDeaths: number = 0
@@ -159,8 +162,8 @@ export class GameState {
     this.sessionDeaths = 0
     this.sessionEnemiesKilled = 0
     this.sessionStartTime = 0
-    // sfxMuted/musicMuted são preferências de áudio — persistem entre partidas
-    // reducedMotion é uma preferência de acessibilidade — persiste entre partidas
+    // sfxMuted/musicMuted/sfxVolume/musicVolume são preferências de áudio — persistem
+    // reducedMotion/screenShake são preferências de acessibilidade — persistem entre partidas
   }
 
   resetAtCheckpoint(): void {

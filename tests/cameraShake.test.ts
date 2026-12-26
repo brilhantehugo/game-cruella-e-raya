@@ -8,4 +8,13 @@ describe('shouldShake', () => {
   it('bloqueia shake quando reduzir movimento ativo', () => {
     expect(shouldShake(true)).toBe(false)
   })
+  it('bloqueia shake quando o toggle de screen shake está desligado', () => {
+    expect(shouldShake(false, false)).toBe(false)
+  })
+  it('permite shake quando ambos os controles liberam', () => {
+    expect(shouldShake(false, true)).toBe(true)
+  })
+  it('reduzir movimento vence o toggle de screen shake', () => {
+    expect(shouldShake(true, true)).toBe(false)
+  })
 })
