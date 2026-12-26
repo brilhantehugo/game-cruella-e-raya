@@ -152,6 +152,14 @@ export class EffectsManager {
   }
 
   /**
+   * Faísca de impacto rápida e curta no ponto de contato do dash (acerto não
+   * fatal). Pequena, branca/laranja e veloz — dá "crunch" sem poluir a tela.
+   */
+  impactSpark(x: number, y: number): void {
+    this._burst(x, y, 5, [0xffffff, 0xffcc44, 0xff8800], 8, 22, 1, 4, 160)
+  }
+
+  /**
    * Anel ciano pulsante acima do sprite, sinalizando a janela de combo dash→swap.
    * Retorna o Graphics; o chamador é responsável pelo cleanup:
    *   const tracker = gfx.getData('tracker')

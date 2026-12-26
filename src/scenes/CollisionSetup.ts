@@ -8,6 +8,7 @@ import { resolveBarkHit, resolveDashHit, resolveStompHit } from '../systems/Comb
 import { ItemCollectHandler } from './ItemCollectHandler'
 import type { GameScene } from './GameScene'
 import { cameraShake } from '../fx/cameraShake'
+import { hitStop } from '../fx/hitStop'
 
 export class CollisionSetup {
   /** Registra todos os colliders e overlaps da cena. Chamado por GameScene.create(). */
@@ -83,8 +84,8 @@ export class CollisionSetup {
           e.takeDamage(999)
           SoundManager.play('stomp')
           if (countered) scene._spawnScorePopup(e.x, e.y - 28, 'COUNTER!', '#22ccff')
-          scene.physics.pause()
-          scene.time.delayedCall(80, () => scene.physics.resume())
+          scene._fx.enemyDeathBurst(e.x, e.y)
+          hitStop(scene, 80)
           pBody.setVelocityY(-380)
           return
         }
@@ -181,6 +182,7 @@ export class CollisionSetup {
           case 'ko':
             e.takeDamage(999)
             scene._fx.enemyDeathBurst(e.x, e.y)
+            hitStop(scene, 70)
             scene._spawnScorePopup(e.x, e.y - 24, 'KO! +100', '#22ccff')
             gameState.addScore(50) // 'died' event already adds +50; net = +100
             break
@@ -224,10 +226,13 @@ export class CollisionSetup {
           scene._spawnScorePopup(e.x, e.y - 24, 'COUNTER!', '#f97316')
           break
         case 'ko':
+          scene._fx.enemyDeathBurst(e.x, e.y)
+          hitStop(scene, 70)
           scene._spawnScorePopup(e.x, e.y - 20, 'KO! +100', '#f97316')
           gameState.addScore(50) // 'died' event already adds +50; net = +100
           break
         case 'damage':
+          scene._fx.impactSpark(e.x, e.y)
           scene._spawnScorePopup(e.x, e.y - 20, '+50', '#f97316')
           if (e.active) scene._enemyHPBar.show(e)
           break

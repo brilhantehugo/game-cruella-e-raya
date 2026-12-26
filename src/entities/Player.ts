@@ -7,6 +7,7 @@ import { Enemy } from './Enemy'
 import { SoundManager } from '../audio/SoundManager'
 import type { EffectsManager } from '../fx/EffectsManager'
 import { cameraShake } from '../fx/cameraShake'
+import { hitStop } from '../fx/hitStop'
 
 export class Player {
   raya: Raya
@@ -163,7 +164,13 @@ export class Player {
     const registeredHit = gameState.lastHitAt === now
     if (!registeredHit) return
 
-    if (heartLost) cameraShake(this.scene, 200, 0.01)
+    if (heartLost) {
+      cameraShake(this.scene, 200, 0.01)
+      hitStop(this.scene, 60)   // micro-freeze: dá peso ao golpe recebido
+      // Flash vermelho de tela no impacto (sinal de dano). Pulado em reduzir-
+      // movimento por ser um lampejo intenso de tela cheia.
+      if (!gameState.reducedMotion) this.scene.cameras.main.flash(130, 120, 0, 0)
+    }
 
     const sprite = this.active   // capture once — this.active is a live getter
     this.scene.tweens.killTweensOf(sprite)
