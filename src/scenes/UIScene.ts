@@ -1,7 +1,8 @@
 import Phaser from 'phaser'
 import { FONTS } from '../ui/typography'
-import { KEYS, GAME_WIDTH, POWER_UP_DURATION } from '../constants'
+import { KEYS, GAME_WIDTH, GAME_HEIGHT, POWER_UP_DURATION } from '../constants'
 import { gameState } from '../GameState'
+import { COMBO_WINDOW_MS } from '../systems/combo'
 
 export class UIScene extends Phaser.Scene {
   private heartImages: Phaser.GameObjects.Image[] = []
@@ -30,6 +31,12 @@ export class UIScene extends Phaser.Scene {
   private _timerActive: boolean = false
   private _toastQueue: { title: string; description: string; icon: string }[] = []
   private _toastActive = false
+  private _comboText!: Phaser.GameObjects.Text
+  private _comboMultText!: Phaser.GameObjects.Text
+  private _comboBarBg!: Phaser.GameObjects.Rectangle
+  private _comboBar!: Phaser.GameObjects.Rectangle
+  private _comboShownCount: number = 0
+  private _frenzyVignette!: Phaser.GameObjects.Rectangle
 
   constructor() { super({ key: KEYS.UI, active: false }) }
 
@@ -60,6 +67,23 @@ export class UIScene extends Phaser.Scene {
     }
     this._damageFlash = this.add.rectangle(GAME_WIDTH / 2, 240, GAME_WIDTH, 480, 0xff0000, 0)
       .setScrollFactor(0).setDepth(10)
+
+    // Vinheta dourada do Modo Frenesi (pulsa enquanto ativo)
+    this._frenzyVignette = this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0xffcc00, 0)
+      .setScrollFactor(0).setDepth(9)
+
+    // Medidor de combo — centro, abaixo do HUD superior
+    this._comboText = this.add.text(GAME_WIDTH / 2, 70, '', {
+      fontSize: '20px', color: '#ffdd44', fontFamily: FONTS.main,
+      stroke: '#000000', strokeThickness: 3,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(8).setVisible(false)
+    this._comboMultText = this.add.text(GAME_WIDTH / 2, 86, '', {
+      fontSize: '10px', color: '#ffffff', fontFamily: FONTS.main,
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(8).setVisible(false)
+    this._comboBarBg = this.add.rectangle(GAME_WIDTH / 2, 96, 90, 4, 0x333333)
+      .setScrollFactor(0).setDepth(8).setVisible(false)
+    this._comboBar = this.add.rectangle(GAME_WIDTH / 2 - 45, 96, 90, 4, 0xffdd44)
+      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(8).setVisible(false)
 
     this.timerText = this.add.text(GAME_WIDTH / 2 + 80, 10, '', {
       fontSize: '14px', color: '#ffffff', fontFamily: 'monospace'
@@ -110,6 +134,23 @@ export class UIScene extends Phaser.Scene {
       this._mbIcon.setVisible(false)
       this._mbBg.setVisible(false)
       this._mbBar.setVisible(false)
+    })
+
+    // Banner "FRENESI!" ao disparar o Modo Frenesi
+    gameScene.events.on('frenzy-start', () => {
+      const banner = this.add.text(GAME_WIDTH / 2, 130, '🔥 FRENESI! 🔥', {
+        fontSize: '30px', color: '#ffd700', fontFamily: FONTS.main,
+        stroke: '#000000', strokeThickness: 5,
+      }).setOrigin(0.5).setScrollFactor(0).setDepth(20).setScale(0.4)
+      this.tweens.add({
+        targets: banner, scale: 1.1, duration: 220, ease: 'Back.easeOut',
+        onComplete: () => {
+          this.tweens.add({
+            targets: banner, alpha: 0, y: 104, duration: 900, ease: 'Quad.easeIn',
+            delay: 500, onComplete: () => banner.destroy(),
+          })
+        },
+      })
     })
 
     gameScene.events.on('level-name', (name: string) => {
@@ -224,6 +265,36 @@ export class UIScene extends Phaser.Scene {
     this._cdGraphics.fillCircle(cx, cy, r - 4)
     // Ícone muda por cachorra ativa
     this._cdIcon.setText(gameState.activeDog === 'raya' ? '⚡' : '🔊')
+
+    // ── Medidor de combo ──────────────────────────────────────────────────
+    gameState.clearComboIfExpired(now)
+    const combo = gameState.comboCount
+    if (combo >= 2) {
+      const mult = combo >= 8 ? 4 : combo >= 5 ? 3 : combo >= 3 ? 2 : 1
+      const color = mult >= 4 ? '#ff3b3b' : mult >= 3 ? '#ff8800' : mult >= 2 ? '#ffdd44' : '#cccccc'
+      this._comboText.setText(`COMBO ×${combo}`).setColor(color).setVisible(true)
+      this._comboMultText.setText(mult > 1 ? `PONTOS ×${mult}` : '')
+        .setColor(color).setVisible(mult > 1)
+      // Barra da janela de combo (tempo restante até expirar)
+      const left = Math.max(0, (gameState.comboLastKillAt + COMBO_WINDOW_MS - now) / COMBO_WINDOW_MS)
+      this._comboBar.setDisplaySize(90 * left, 4).setFillStyle(Number(color.replace('#', '0x')))
+      this._comboBarBg.setVisible(true)
+      this._comboBar.setVisible(true)
+      // Pop ao subir o combo
+      if (combo > this._comboShownCount) {
+        this._comboText.setScale(1.4)
+        this.tweens.add({ targets: this._comboText, scale: 1, duration: 180, ease: 'Back.easeOut' })
+      }
+    } else {
+      this._comboText.setVisible(false)
+      this._comboMultText.setVisible(false)
+      this._comboBarBg.setVisible(false)
+      this._comboBar.setVisible(false)
+    }
+    this._comboShownCount = combo
+
+    // ── Vinheta do Modo Frenesi ───────────────────────────────────────────
+    this._frenzyVignette.setAlpha(gameState.isFrenzy(now) ? (Math.sin(now * 0.012) * 0.05 + 0.13) : 0)
 
     // Indicador de mudo
     this._muteText.setText(gameState.muted ? '🔇 M' : '🔊 M')

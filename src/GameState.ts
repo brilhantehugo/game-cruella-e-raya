@@ -1,4 +1,5 @@
 import { PHYSICS, POWER_UP_DURATION } from './constants'
+import { nextComboCount, comboMultiplier, comboExpired, FRENZY_COMBO, FRENZY_DURATION_MS } from './systems/combo'
 
 /** Duração da invulnerabilidade após tomar dano (ms). Fonte única para a
  *  lógica de i-frames (GameState) e para o blink visual (Player). */
@@ -33,6 +34,9 @@ export class GameState {
   screenShake: boolean = true // tremor de câmera (independente de reducedMotion)
   abilityUsedAt: number = 0      // timestamp do último uso da habilidade especial
   abilityCooldownMs: number = 800 // duração do cooldown em ms (800 Raya, 1500 Cruella)
+  comboCount: number = 0          // abates consecutivos na janela de combo
+  comboLastKillAt: number = 0     // timestamp do último abate
+  frenzyUntil: number = 0         // fim do Modo Frenesi (0 = inativo)
   sessionDeaths: number = 0
   sessionEnemiesKilled: number = 0
   sessionStartTime: number = 0
@@ -76,6 +80,43 @@ export class GameState {
 
   addScore(points: number): void {
     this.score += points
+  }
+
+  /**
+   * Registra um abate para o combo. Atualiza contador e janela, dispara o Modo
+   * Frenesi ao cruzar o limiar e o renova enquanto o combo continua subindo.
+   */
+  registerKill(now: number): { count: number; multiplier: number; frenzyStarted: boolean } {
+    this.comboCount = nextComboCount(this.comboCount, this.comboLastKillAt, now)
+    this.comboLastKillAt = now
+    const multiplier = comboMultiplier(this.comboCount)
+    let frenzyStarted = false
+    if (this.comboCount === FRENZY_COMBO) {
+      this.frenzyUntil = now + FRENZY_DURATION_MS
+      frenzyStarted = true
+    } else if (this.comboCount > FRENZY_COMBO && this.isFrenzy(now)) {
+      this.frenzyUntil = now + FRENZY_DURATION_MS   // renova enquanto o combo sobe
+    }
+    return { count: this.comboCount, multiplier, frenzyStarted }
+  }
+
+  isFrenzy(now: number): boolean {
+    return now < this.frenzyUntil
+  }
+
+  /** Zera o combo se a janela expirou. Retorna true se zerou agora. */
+  clearComboIfExpired(now: number): boolean {
+    if (comboExpired(this.comboCount, this.comboLastKillAt, now)) {
+      this.comboCount = 0
+      return true
+    }
+    return false
+  }
+
+  resetCombo(): void {
+    this.comboCount = 0
+    this.comboLastKillAt = 0
+    this.frenzyUntil = 0
   }
 
   /** Inicializa os ossos da tentativa; idempotente se o tamanho já bate. */
@@ -159,6 +200,7 @@ export class GameState {
     this.abilityUsedAt = 0
     this.abilityCooldownMs = 800
     this.introSeen = new Set()
+    this.resetCombo()
     this.sessionDeaths = 0
     this.sessionEnemiesKilled = 0
     this.sessionStartTime = 0
@@ -174,6 +216,7 @@ export class GameState {
     this.lastHitAt = 0
     this.score = this.checkpointScore
     this.levelBones = [...this.checkpointBones]
+    this.resetCombo()
     // keeps: runScore, collarOfGold, checkpointReached, checkpointX/Y, currentLevel
   }
 
@@ -193,6 +236,7 @@ export class GameState {
     this.levelBones = []
     this.checkpointScore = 0
     this.checkpointBones = []
+    this.resetCombo()
     // keeps: runScore, collarOfGold, currentLevel
   }
 }

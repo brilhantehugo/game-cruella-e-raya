@@ -3,7 +3,7 @@ import { gameState } from '../GameState'
 export type SfxKey =
   | 'jump' | 'doubleJump' | 'dash' | 'bark'
   | 'collectBone' | 'collectGolden' | 'damage' | 'stomp'
-  | 'powerUp' | 'swap' | 'gameOver' | 'levelComplete' | 'checkpoint'
+  | 'powerUp' | 'swap' | 'gameOver' | 'levelComplete' | 'checkpoint' | 'frenzy'
   | 'dashAbility'   // Raya — poder do dash (whoosh + impacto)
   | 'barkAbility'   // Cruella — latido de habilidade (3 camadas)
 
@@ -405,6 +405,7 @@ export const SoundManager = {
       case 'gameOver':      playArpeggio([440, 330, 220], 200, 0.3);              break
       case 'levelComplete': playArpeggio([523, 659, 784, 880, 1047], 100);         break
       case 'checkpoint':    playTone('sine',     440,  880, 200);                   break
+      case 'frenzy':        playArpeggio([392, 523, 659, 784, 1047], 70, 0.26);     break
 
       // ── Habilidades especiais ──────────────────────────────────────────────
       case 'dashAbility': {

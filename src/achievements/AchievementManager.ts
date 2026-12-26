@@ -29,6 +29,7 @@ export type NotifyEvent =
   | 'world_complete'
   | 'ending_seen'
   | 'player_died'
+  | 'combo_milestone'
 
 export type NotifyPayload = {
   type?: string
@@ -41,6 +42,7 @@ export type NotifyPayload = {
   timeLeft?: number
   killCount?: number
   world?: string
+  combo?: number
 }
 
 export class AchievementManager {
@@ -126,6 +128,12 @@ export class AchievementManager {
       case 'player_died':
         this._state.flags['no_death_current_run'] = false
         break
+      case 'combo_milestone': {
+        const combo = payload.combo ?? 0
+        if (combo >= 5) flag('combo_5')
+        if (combo >= 8) flag('combo_frenzy')
+        break
+      }
     }
   }
 

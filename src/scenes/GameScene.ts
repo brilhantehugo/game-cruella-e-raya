@@ -360,12 +360,24 @@ export class GameScene extends Phaser.Scene {
         })
       }
       enemy.on('died', (e: Enemy) => {
-        gameState.addScore(50)
+        const now = this.time.now
+        const { count, multiplier, frenzyStarted } = gameState.registerKill(now)
+        const frenzy = gameState.isFrenzy(now)
+        const pts = SCORING.ENEMY_KILL * multiplier * (frenzy ? 2 : 1)
+        gameState.addScore(pts)
         gameState.sessionEnemiesKilled++
         this._am?.notify('enemy_killed')
+        if (count >= 5) this._am?.notify('combo_milestone', { combo: count })
         this._killCountInLevel++
         this._fx.enemyDeathBurst(e.x, e.y)
-        this._spawnScorePopup(e.x, e.y - 20, '+50', '#f97316')
+        const label = (multiplier > 1 || frenzy)
+          ? `+${pts}  ×${multiplier}${frenzy ? ' 🔥' : ''}`
+          : `+${pts}`
+        this._spawnScorePopup(e.x, e.y - 20, label, frenzy ? '#ffd700' : '#f97316')
+        if (frenzyStarted) {
+          SoundManager.play('frenzy')
+          this.events.emit('frenzy-start')
+        }
       })
     })
 

@@ -8,6 +8,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'boss_slayer', title: 'Caçadora de Chefes', description: 'Derrota todos os 4 bosses', icon: '👑', category: 'combat', condition: { type: 'counter', key: 'bosses_defeated', threshold: 4 } },
   { id: 'speed_kill', title: 'Relâmpago', description: 'Derrota um boss em menos de 90 segundos', icon: '⚡', category: 'combat', condition: { type: 'flag', key: 'speed_kill_achieved' } },
   { id: 'no_damage_boss', title: 'Intocável', description: 'Derrota qualquer boss sem levar dano', icon: '🛡️', category: 'combat', condition: { type: 'flag', key: 'no_damage_boss' } },
+  { id: 'combo_5', title: 'Em Chamas', description: 'Alcança um combo de ×5', icon: '🔥', category: 'combat', condition: { type: 'flag', key: 'combo_5' } },
+  { id: 'combo_frenzy', title: 'Frenesi!', description: 'Ativa o Modo Frenesi com um combo de ×8', icon: '💥', category: 'combat', condition: { type: 'flag', key: 'combo_frenzy' } },
   // ── Colecção ─────────────────────────────────────────────────────────────
   { id: 'first_bone', title: 'Boa Menina', description: 'Apanha o teu primeiro golden bone', icon: '🦴', category: 'collection', condition: { type: 'counter', key: 'golden_bones', threshold: 1 } },
   { id: 'bone_collector', title: 'Coleccionadora', description: 'Apanha 10 golden bones', icon: '✨', category: 'collection', condition: { type: 'counter', key: 'golden_bones', threshold: 10 } },
