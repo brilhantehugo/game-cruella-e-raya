@@ -10,8 +10,8 @@ export class BootScene extends Phaser.Scene {
   constructor() { super(KEYS.BOOT) }
 
   preload(): void {
-    // Sprites ausentes (aspirador/drone/etc.) caem em fallback procedural — silencia o erro.
-    this.load.on('loaderror', () => { /* arquivo ausente: continua (sprites usam fallback procedural) */ })
+    // Rede de segurança: se algum asset faltar, segue sem travar (arte procedural cobre).
+    this.load.on('loaderror', () => { /* arquivo ausente: continua com fallback procedural */ })
     // NB: a BGM é 100% sintetizada em runtime (SoundManager.playProceduralBgm).
     // Não há arquivos de áudio no projeto — cargas de MP3 inexistentes foram removidas
     // (geravam erros de decode no console).
@@ -32,11 +32,8 @@ export class BootScene extends Phaser.Scene {
     this.load.image(KEYS.SEGURANCA, 'sprites/seguranca.png')
     this.load.image(KEYS.PORTEIRO,    'sprites/porteiro.png')
     this.load.image(KEYS.ZELADOR_BOSS, 'sprites/zelador-boss.png')
-    // Sprites gerados com GPT Image 2.0 — fallback procedural em create() se PNG não existir
-    this.load.image(KEYS.ASPIRADOR,      'sprites/aspirador.png')
-    this.load.image(KEYS.DRONE,          'sprites/drone.png')
-    this.load.image(KEYS.SEGURANCA_MOTO, 'sprites/seguranca-moto.png')
-    this.load.image(KEYS.ZELADOR,        'sprites/zelador.png')
+    // ASPIRADOR / DRONE / SEGURANCA_MOTO / ZELADOR: arte 100% procedural em create()
+    // (desenhada com Graphics). Sem PNGs no disco → nada a carregar aqui.
   }
 
   create(): void {
@@ -1218,32 +1215,65 @@ export class BootScene extends Phaser.Scene {
     }
 
     if (!this.textures.exists(KEYS.DRONE)) {
-      // DRONE: robô voador — corpo cinza escuro com câmera ciana 32×18
+      // DRONE: quadricóptero — hélices em blur, corpo escuro, lente ciana, LED 32×18
       clr()
-      g.fillStyle(0x333344); g.fillRect(2, 6, 28, 10)
-      g.fillStyle(0x444455); g.fillRect(4, 7, 24, 8)
-      g.fillStyle(0x22ccff); g.fillRect(13, 8, 6, 6)
-      g.fillStyle(0x222233); g.fillRect(0, 4, 6, 4)
-      g.fillStyle(0x222233); g.fillRect(26, 4, 6, 4)
-      g.lineStyle(1, 0x5555aa); g.strokeRect(2, 6, 28, 10)
+      // Hélices (discos em movimento — translúcidos) sobre os motores
+      g.fillStyle(0x99aacc, 0.45); g.fillEllipse(5, 5, 11, 3); g.fillEllipse(27, 5, 11, 3)
+      // Braços + motores
+      g.fillStyle(0x20273a); g.fillRect(3, 8, 26, 2)
+      g.fillStyle(0x343c56); g.fillRect(1, 5, 7, 3); g.fillRect(24, 5, 7, 3)
+      // Corpo
+      g.fillStyle(0x333a4e); g.fillRect(10, 6, 12, 9)
+      g.fillStyle(0x474f6c); g.fillRect(11, 6, 10, 3)       // brilho superior
+      g.lineStyle(1, 0x5560aa); g.strokeRect(10, 6, 12, 9)
+      // Gimbal + lente da câmera
+      g.fillStyle(0x12161f); g.fillRect(13, 12, 6, 5)
+      g.fillStyle(0x22ccff); g.fillCircle(16, 15, 2)
+      g.fillStyle(0x9beeff); g.fillCircle(15, 14, 1)         // reflexo
+      // LED vermelho
+      g.fillStyle(0xff4444); g.fillRect(19, 8, 2, 2)
       gen(KEYS.DRONE, 32, 18)
     }
 
     // ZELADOR_BOSS → carregado via preload() como imagem Pixel Lab
     if (!this.textures.exists(KEYS.ZELADOR)) {
-      // Fallback procedural — zelador.png não encontrado
-      // Silhueta humana cinzenta simples (48×48)
+      // ── ZELADOR: humano com macacão azul + vassoura (68×68, igual aos NPCs) ──────
+      // Canvas 68×68 e enquadramento compatível com HumanEnemy (scale 1.4):
+      // personagem ~28×44px, centrado, pés perto da base.
       clr()
-      g.fillStyle(0x999999)
-      g.fillRect(20, 2,  8,  8)   // cabeça
-      g.fillRect(16, 10, 16, 18)  // torso
-      g.fillRect(16, 28, 7, 16)   // perna esquerda
-      g.fillRect(25, 28, 7, 16)   // perna direita
-      g.fillRect(8,  10, 8, 14)   // braço esquerdo
-      g.fillRect(32, 10, 8, 14)   // braço direito
-      g.fillStyle(0x777777)
-      g.fillRect(5, 8, 3, 22)     // cabo da vassoura
-      gen(KEYS.ZELADOR, 48, 48)
+      const SKIN = 0xd9a066, SKIN_SH = 0xb87a46
+      const DENIM = 0x3a5a8a, DENIM_SH = 0x2b466e
+      // Vassoura (atrás da mão direita): cabo + cerdas
+      g.fillStyle(0x9a6a3a); g.fillRect(50, 22, 3, 30)        // cabo de madeira
+      g.fillStyle(0x7a4f28); g.fillRect(50, 22, 1, 30)        // sombra do cabo
+      g.fillStyle(0xe0c060); g.fillRect(45, 50, 12, 8)        // cerdas
+      g.fillStyle(0xc8a030)
+      for (let i = 0; i < 6; i++) g.fillRect(46 + i * 2, 50, 1, 8)  // fios das cerdas
+      // Boné
+      g.fillStyle(0x2a7a7a); g.fillRect(25, 14, 17, 5)
+      g.fillStyle(0x1f5e5e); g.fillRect(23, 18, 21, 2)        // aba
+      // Cabeça
+      g.fillStyle(SKIN);    g.fillRect(27, 19, 13, 10)
+      g.fillStyle(SKIN_SH); g.fillRect(37, 19, 3, 10)         // sombra lateral
+      g.fillStyle(0x2a2320); g.fillRect(30, 23, 2, 2); g.fillRect(35, 23, 2, 2)  // olhos
+      // Pescoço
+      g.fillStyle(SKIN_SH); g.fillRect(31, 28, 7, 2)
+      // Torso / macacão
+      g.fillStyle(DENIM);    g.fillRect(24, 30, 20, 17)
+      g.fillStyle(DENIM_SH); g.fillRect(24, 30, 20, 2)        // topo
+      g.fillStyle(0x4a6a9a); g.fillRect(27, 33, 11, 9)        // peitilho claro
+      g.fillStyle(0xc8c860); g.fillRect(29, 35, 2, 2); g.fillRect(34, 35, 2, 2)  // botões
+      // Braços + mãos
+      g.fillStyle(DENIM);  g.fillRect(18, 31, 6, 13)
+      g.fillStyle(SKIN);   g.fillRect(18, 43, 6, 4)           // mão esquerda
+      g.fillStyle(DENIM);  g.fillRect(44, 31, 6, 12)
+      g.fillStyle(SKIN);   g.fillRect(45, 42, 6, 4)           // mão direita (na vassoura)
+      // Pernas
+      g.fillStyle(DENIM_SH); g.fillRect(26, 47, 8, 11); g.fillRect(36, 47, 8, 11)
+      g.fillStyle(DENIM);    g.fillRect(26, 47, 3, 11); g.fillRect(36, 47, 3, 11)  // brilho frontal
+      // Botas
+      g.fillStyle(0x3a2a1a); g.fillRect(25, 57, 10, 4); g.fillRect(35, 57, 10, 4)
+      gen(KEYS.ZELADOR, 68, 68)
     }
 
     // CHAVE — chave metálica dourada/prata (projéctil do Zelador Boss)
