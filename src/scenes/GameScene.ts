@@ -44,7 +44,7 @@ export class GameScene extends Phaser.Scene {
   private _parallax!: ParallaxBackground
   private _mKey!: Phaser.Input.Keyboard.Key
   private _iKey!: Phaser.Input.Keyboard.Key
-  private _onBlur?: () => void
+  private _onHidden?: () => void
   private _camOffsetX: number = 0
   /*internal*/ _followingSprite: Phaser.Physics.Arcade.Sprite | null = null
   /*internal*/ _cinematicActive: boolean = false
@@ -122,9 +122,9 @@ export class GameScene extends Phaser.Scene {
 
     // Para BGM e destroi sprites de parallax quando a cena encerrar
     this.events.once('shutdown', () => {
-      if (this._onBlur) {
-        this.game.events.off(Phaser.Core.Events.BLUR, this._onBlur)
-        this._onBlur = undefined
+      if (this._onHidden) {
+        this.game.events.off(Phaser.Core.Events.HIDDEN, this._onHidden)
+        this._onHidden = undefined
       }
       SoundManager.stopBgm()
       this._parallax.destroy()
@@ -184,10 +184,12 @@ export class GameScene extends Phaser.Scene {
 
     this.escKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
 
-    // Pausa automática ao perder o foco (troca de aba/janela) — evita que o
-    // jogador leve dano enquanto está longe da tela. Reaproveita a tela de Pausa.
-    this._onBlur = () => this._pauseForFocusLoss()
-    this.game.events.on(Phaser.Core.Events.BLUR, this._onBlur)
+    // Pausa automática quando a ABA fica oculta (trocar de aba, minimizar) —
+    // evita dano enquanto o jogador está longe. Usamos HIDDEN (visibilidade da
+    // aba), e NÃO BLUR (foco da janela), que dispararia em falso ao clicar fora
+    // do canvas, no áudio etc., fazendo o jogo parecer travado. Reusa a tela de Pausa.
+    this._onHidden = () => this._pauseForFocusLoss()
+    this.game.events.on(Phaser.Core.Events.HIDDEN, this._onHidden)
 
     this.scene.launch(KEYS.UI)
 
