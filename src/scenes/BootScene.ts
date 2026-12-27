@@ -1208,6 +1208,9 @@ export class BootScene extends Phaser.Scene {
       g.fillStyle(0x666666)
       g.fillEllipse(9,      AH - 3, 5, 2)    // brilho roda esq
       g.fillEllipse(AW - 9, AH - 3, 5, 2)    // brilho roda dir
+      // Gloss — reflexo suave na metade superior do disco (acabamento brilhante)
+      g.fillStyle(0xffffff, 0.35)
+      g.fillEllipse(AW / 2 - 1, AH / 2 - 4, AW - 10, 4)
       // Contorno suave do corpo
       g.lineStyle(1, 0xaaaaaa, 0.6)
       g.strokeEllipse(AW / 2, AH / 2 - 1, AW - 2, AH - 6)
@@ -1287,23 +1290,67 @@ export class BootScene extends Phaser.Scene {
     // HUGO, SEGURANCA, PORTEIRO → carregados via preload() como imagens Pixel Lab
 
     if (!this.textures.exists(KEYS.SEGURANCA_MOTO)) {
-      // ── VEÍCULO — SEGURANÇA EM MOTO (moto escura + rider + farol) ────────────
+      // ── VEÍCULO — SEGURANÇA EM MOTO (moto esportiva + rider + farol) ──────────
+      // Vista lateral, apontando para a ESQUERDA (sentido do movimento). Sombreada
+      // com brilhos para dar volume, aros com cubo/raios, feixe do farol e escape.
       clr()
-      // Moto — corpo
-      g.fillStyle(0x1a1a2a); g.fillRect(10, 22, 40, 16)     // chassis
-      g.fillStyle(0x2a2a3a); g.fillRect(8, 18, 44, 8)       // carenagem
-      // Rodas
-      g.fillStyle(0x111111); g.fillCircle(18, 38, 10)        // roda traseira
-      g.fillStyle(0x111111); g.fillCircle(46, 38, 10)        // roda dianteira
-      g.fillStyle(0x333333); g.fillCircle(18, 38, 6)         // jante traseira
-      g.fillStyle(0x333333); g.fillCircle(46, 38, 6)         // jante dianteira
-      // Farol (frente → esquerda, moto vai para a esquerda)
-      g.fillStyle(0xffee44); g.fillEllipse(8, 22, 12, 8)     // farol amarelo
-      g.fillStyle(0xffffff, 0.6); g.fillEllipse(7, 21, 6, 4) // brilho
-      // Piloto
-      g.fillStyle(0x223344); g.fillRect(24, 8, 14, 14)       // torso uniforme
-      g.fillStyle(0x111111); g.fillRect(25, 4, 10, 7)        // capacete
-      g.fillStyle(0xffcc00); g.fillRect(26, 5, 8, 3)         // visor dourado
+      const WB = 18, WF = 46, WY = 38, WR = 10  // rodas: traseira x=18, dianteira x=46
+
+      // Sombra no chão
+      g.fillStyle(0x000000, 0.25); g.fillEllipse(32, 48, 48, 6)
+
+      // Feixe do farol (cone amarelo suave para a esquerda)
+      g.fillStyle(0xffee66, 0.18); g.fillTriangle(8, 22, 0, 12, 0, 34)
+
+      // Rodas — pneu, aro, cubo e raios
+      for (const wx of [WB, WF]) {
+        g.fillStyle(0x0d0d0d); g.fillCircle(wx, WY, WR)       // pneu
+        g.fillStyle(0x2c2c34); g.fillCircle(wx, WY, WR - 3)   // aro escuro
+        g.lineStyle(1, 0x6a6a7a)
+        g.lineBetween(wx - 6, WY, wx + 6, WY)                 // raios
+        g.lineBetween(wx, WY - 6, wx, WY + 6)
+        g.lineBetween(wx - 4, WY - 4, wx + 4, WY + 4)
+        g.lineBetween(wx - 4, WY + 4, wx + 4, WY - 4)
+        g.fillStyle(0x9aa0b0); g.fillCircle(wx, WY, 2)        // cubo metálico
+      }
+
+      // Chassis / corpo da moto (azul-escuro policial, com brilho superior)
+      g.fillStyle(0x1a2238); g.fillRect(14, 24, 32, 12)      // bloco central do motor
+      g.fillStyle(0x24314f); g.fillRect(8, 19, 40, 8)        // tanque/carenagem
+      g.fillStyle(0x3a4e7e); g.fillRect(9, 19, 38, 2)        // brilho no topo do tanque
+      // Rabeta traseira elevada
+      g.fillStyle(0x24314f); g.fillRect(40, 16, 12, 6)
+      g.fillStyle(0x3a4e7e); g.fillRect(40, 16, 12, 2)
+      // Banco
+      g.fillStyle(0x111117); g.fillRect(34, 17, 12, 4)
+      // Escape (cano cromado para trás-direita)
+      g.fillStyle(0x8a8a96); g.fillRect(46, 32, 10, 3)
+      g.fillStyle(0xc0c0cc); g.fillRect(46, 32, 10, 1)       // brilho do cromado
+      // Garfo dianteiro + guidão
+      g.lineStyle(2, 0x3a3a46)
+      g.lineBetween(46, 28, 42, 18)                          // garfo
+      g.lineBetween(40, 18, 46, 16)                          // guidão
+
+      // Farol (frente → esquerda)
+      g.fillStyle(0xffee44); g.fillEllipse(8, 22, 10, 8)     // lente amarela
+      g.fillStyle(0xffffff, 0.75); g.fillEllipse(7, 21, 4, 3) // brilho
+
+      // ── Piloto (segurança) ──────────────────────────────────────────────────
+      // Pernas dobradas sobre a moto
+      g.fillStyle(0x1b2b40); g.fillRect(30, 22, 6, 10)       // coxa/perna
+      g.fillStyle(0x111111); g.fillRect(28, 30, 6, 4)        // bota
+      // Torso inclinado para frente (uniforme azul)
+      g.fillStyle(0x2a3f5e); g.fillRect(24, 9, 15, 14)
+      g.fillStyle(0x37527a); g.fillRect(24, 9, 15, 3)        // brilho no ombro
+      g.fillStyle(0xcfd6e0); g.fillRect(26, 12, 4, 2)        // emblema/crachá
+      // Braço estendido ao guidão
+      g.fillStyle(0x2a3f5e); g.fillRect(34, 14, 9, 4)
+      g.fillStyle(0x111111); g.fillRect(41, 15, 4, 4)        // luva na manopla
+      // Capacete com visor
+      g.fillStyle(0x15151c); g.fillCircle(30, 7, 6)          // casco
+      g.fillStyle(0x0e0e14); g.fillRect(24, 6, 7, 4)         // queixeira
+      g.fillStyle(0xffcc00); g.fillRect(25, 5, 7, 3)         // visor dourado
+      g.fillStyle(0xffffff, 0.5); g.fillRect(25, 5, 3, 1)    // reflexo no visor
       gen(KEYS.SEGURANCA_MOTO, 60, 50)
     }
 

@@ -16,6 +16,7 @@ export interface PersistedSettings {
   musicVolume: number
   reducedMotion: boolean
   screenShake: boolean
+  highContrast: boolean
 }
 
 function clamp01(n: unknown, fallback: number): number {
@@ -38,6 +39,7 @@ export function loadSettings(): void {
     gameState.musicVolume   = clamp01(s.musicVolume, gameState.musicVolume)
     gameState.reducedMotion = bool(s.reducedMotion, gameState.reducedMotion)
     gameState.screenShake   = bool(s.screenShake, gameState.screenShake)
+    gameState.highContrast  = bool(s.highContrast, gameState.highContrast)
   } catch {
     /* localStorage indisponível ou JSON inválido — mantém defaults */
   }
@@ -53,6 +55,7 @@ export function saveSettings(): void {
       musicVolume:   gameState.musicVolume,
       reducedMotion: gameState.reducedMotion,
       screenShake:   gameState.screenShake,
+      highContrast:  gameState.highContrast,
     }
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
   } catch {

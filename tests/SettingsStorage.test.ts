@@ -19,6 +19,7 @@ function resetSettings() {
   gameState.musicVolume = 1
   gameState.reducedMotion = false
   gameState.screenShake = true
+  gameState.highContrast = false
 }
 
 describe('SettingsStorage', () => {
@@ -33,6 +34,7 @@ describe('SettingsStorage', () => {
     gameState.musicMuted = true
     gameState.reducedMotion = true
     gameState.screenShake = false
+    gameState.highContrast = true
     saveSettings()
 
     resetSettings()
@@ -43,6 +45,7 @@ describe('SettingsStorage', () => {
     expect(gameState.musicMuted).toBe(true)
     expect(gameState.reducedMotion).toBe(true)
     expect(gameState.screenShake).toBe(false)
+    expect(gameState.highContrast).toBe(true)
   })
 
   it('loadSettings é no-op quando não há nada salvo', () => {

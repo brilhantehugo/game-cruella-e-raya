@@ -30,6 +30,17 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
     this.hp = hp
     this.speed = speed
     this.setCollideWorldBounds(true)
+
+    // Acessibilidade: contorno (glow) nos inimigos quando o alto-contraste está
+    // ativo, para leitura sem depender de cor (daltonismo) e boa visibilidade na
+    // penumbra do Mundo 3. Adiado 1 frame para que os campos de subclasses
+    // (ex.: isNPC) já estejam definidos, e só no WebGL (postFX é no-op no Canvas).
+    if (gameState.highContrast) {
+      scene.time.delayedCall(0, () => {
+        if (!this.active || this.isNPC) return
+        this.postFX?.addGlow(0xffee33, 4, 0, false)
+      })
+    }
   }
 
   takeDamage(amount: number = 1): void {

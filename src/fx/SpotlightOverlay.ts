@@ -1,4 +1,5 @@
 import Phaser from 'phaser'
+import { gameState } from '../GameState'
 
 // ── Public types ──────────────────────────────────────────────────────────────
 
@@ -15,6 +16,12 @@ export interface LightSource {
 
 /** Opacidade do breu do Mundo 3 (fora das luzes). Menor = penumbra mais legível. */
 export const DARKNESS_ALPHA = 0.70
+
+/** Breu mais fraco quando o alto-contraste (acessibilidade) está ativo. */
+export const DARKNESS_ALPHA_HC = 0.45
+
+/** Multiplicador da aura do jogador no modo alto-contraste. */
+export const AURA_SCALE_HC = 1.35
 
 // ── Pure helpers (testable without Phaser) ───────────────────────────────────
 
@@ -84,21 +91,25 @@ export class SpotlightOverlay {
   update(playerScreenX: number, playerScreenY: number, lightSources: LightSource[]): void {
     // 1. Fill dark overlay — forte o bastante para a atmosfera noturna, mas com o
     //    cenário/inimigos ainda legíveis na penumbra (antes 0.82 = quase breu).
+    const hc = gameState.highContrast
+    const darkness = hc ? DARKNESS_ALPHA_HC : DARKNESS_ALPHA
+    const auraR = hc ? this._auraRadius * AURA_SCALE_HC : this._auraRadius
+
     this._rt.clear()
     this._gfx.clear()
-    this._gfx.fillStyle(0x000000, DARKNESS_ALPHA)
+    this._gfx.fillStyle(0x000000, darkness)
     this._gfx.fillRect(0, 0, 800, 450)
     this._rt.draw(this._gfx, 0, 0)
 
     // 2. Erase player aura — halo suave primeiro (borda difusa), depois o núcleo cheio.
     this._gfx.clear()
     this._gfx.fillStyle(0xffffff, 0.5)
-    this._gfx.fillCircle(playerScreenX, playerScreenY, this._auraRadius * 1.4)
+    this._gfx.fillCircle(playerScreenX, playerScreenY, auraR * 1.4)
     this._rt.erase(this._gfx, 0, 0)
 
     this._gfx.clear()
     this._gfx.fillStyle(0xffffff)
-    this._gfx.fillCircle(playerScreenX, playerScreenY, this._auraRadius)
+    this._gfx.fillCircle(playerScreenX, playerScreenY, auraR)
     this._rt.erase(this._gfx, 0, 0)
 
     // 3. Erase each external light source

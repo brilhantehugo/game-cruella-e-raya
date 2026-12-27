@@ -44,6 +44,7 @@ export class GameScene extends Phaser.Scene {
   private _parallax!: ParallaxBackground
   private _mKey!: Phaser.Input.Keyboard.Key
   private _iKey!: Phaser.Input.Keyboard.Key
+  private _onBlur?: () => void
   private _camOffsetX: number = 0
   /*internal*/ _followingSprite: Phaser.Physics.Arcade.Sprite | null = null
   /*internal*/ _cinematicActive: boolean = false
@@ -121,6 +122,10 @@ export class GameScene extends Phaser.Scene {
 
     // Para BGM e destroi sprites de parallax quando a cena encerrar
     this.events.once('shutdown', () => {
+      if (this._onBlur) {
+        this.game.events.off(Phaser.Core.Events.BLUR, this._onBlur)
+        this._onBlur = undefined
+      }
       SoundManager.stopBgm()
       this._parallax.destroy()
       this._spotlight?.destroy()
@@ -178,6 +183,12 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.escKey = this.input.keyboard!.addKey(Phaser.Input.Keyboard.KeyCodes.ESC)
+
+    // Pausa automática ao perder o foco (troca de aba/janela) — evita que o
+    // jogador leve dano enquanto está longe da tela. Reaproveita a tela de Pausa.
+    this._onBlur = () => this._pauseForFocusLoss()
+    this.game.events.on(Phaser.Core.Events.BLUR, this._onBlur)
+
     this.scene.launch(KEYS.UI)
 
     // Inicia timer e emite nome da fase (delayedCall garante UIScene já inicializada)
@@ -525,6 +536,17 @@ export class GameScene extends Phaser.Scene {
     this._am?.notify('player_died')
     this.scene.stop(KEYS.UI)
     this.scene.start(KEYS.GAME_OVER)
+  }
+
+  /** Pausa o jogo ao perder o foco, a menos que já esteja pausado ou em cinemática. */
+  private _pauseForFocusLoss(): void {
+    if (this._cinematicActive) return
+    if (this._gameOverPending || this._levelCompletePending) return
+    if (this.scene.isPaused()) return
+    // Já há uma tela modal (Pausa ou Info de inimigos) por cima? Não empilha outra.
+    if (this.scene.isActive(KEYS.PAUSE) || this.scene.isActive(KEYS.ENEMY_INFO)) return
+    this.scene.pause()
+    this.scene.launch(KEYS.PAUSE)
   }
 
   update(time: number, delta: number): void {

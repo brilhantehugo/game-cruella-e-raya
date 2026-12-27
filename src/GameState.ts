@@ -32,6 +32,7 @@ export class GameState {
   musicVolume: number = 1    // 0..1 — multiplicador de ganho da música
   reducedMotion: boolean = false
   screenShake: boolean = true // tremor de câmera (independente de reducedMotion)
+  highContrast: boolean = false // alto-contraste: clareia o Mundo 3 e contorna inimigos
   abilityUsedAt: number = 0      // timestamp do último uso da habilidade especial
   abilityCooldownMs: number = 800 // duração do cooldown em ms (800 Raya, 1500 Cruella)
   comboCount: number = 0          // abates consecutivos na janela de combo

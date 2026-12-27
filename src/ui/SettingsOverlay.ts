@@ -10,6 +10,7 @@ export class SettingsOverlay {
   private _container: Phaser.GameObjects.Container
   private _reduceBtn: Phaser.GameObjects.Text
   private _shakeBtn: Phaser.GameObjects.Text
+  private _contrastBtn: Phaser.GameObjects.Text
   private _refreshers: Array<() => void> = []
   // Slider cujo knob está sendo arrastado no momento (null = nenhum).
   private _activeApply: ((pointerX: number) => void) | null = null
@@ -17,7 +18,7 @@ export class SettingsOverlay {
   constructor(scene: Phaser.Scene) {
     const cx = GAME_WIDTH / 2   // 400
     const cy = GAME_HEIGHT / 2  // 225
-    const w = 520, h = 360
+    const w = 520, h = 384
     const px = cx - w / 2       // left edge = 140
     const py = cy - h / 2       // top edge = 45
 
@@ -73,14 +74,25 @@ export class SettingsOverlay {
     })
     objects.push(this._shakeBtn)
 
+    // 4c. Toggle — alto-contraste (acessibilidade: clareia o Mundo 3 + contorna inimigos)
+    this._contrastBtn = scene.add.text(px + 24, py + 172, this._contrastLabel(), {
+      fontSize: '15px', color: this._contrastColor(),
+    }).setInteractive({ useHandCursor: true })
+    this._contrastBtn.on('pointerdown', () => {
+      gameState.highContrast = !gameState.highContrast
+      this._contrastBtn.setText(this._contrastLabel()).setColor(this._contrastColor())
+      saveSettings()
+    })
+    objects.push(this._contrastBtn)
+
     // 5. Separator
     const sep = scene.add.graphics()
     sep.lineStyle(1, 0x555555, 1)
-    sep.lineBetween(px + 24, py + 178, cx + w / 2 - 24, py + 178)
+    sep.lineBetween(px + 24, py + 202, cx + w / 2 - 24, py + 202)
     objects.push(sep)
 
     // 6. Controls section
-    objects.push(scene.add.text(px + 24, py + 188, 'CONTROLES', {
+    objects.push(scene.add.text(px + 24, py + 212, 'CONTROLES', {
       fontSize: '13px', color: '#aaaaaa',
     }))
     const CONTROL_LINES = [
@@ -92,7 +104,7 @@ export class SettingsOverlay {
       'M         Silenciar tudo',
     ]
     CONTROL_LINES.forEach((line, i) =>
-      objects.push(scene.add.text(px + 24, py + 206 + i * 18, line, {
+      objects.push(scene.add.text(px + 24, py + 230 + i * 18, line, {
         fontSize: '12px', color: '#cccccc',
       }))
     )
@@ -177,11 +189,19 @@ export class SettingsOverlay {
     return gameState.screenShake ? '#88ffaa' : '#888888'
   }
 
+  private _contrastLabel(): string {
+    return gameState.highContrast ? '🔆  Alto-contraste: ATIVADO' : '🔆  Alto-contraste: DESLIGADO'
+  }
+  private _contrastColor(): string {
+    return gameState.highContrast ? '#88ffaa' : '#888888'
+  }
+
   /** Refreshes all controls to current state, then shows the overlay. */
   show(): void {
     this._refreshers.forEach(fn => fn())
     this._reduceBtn.setText(this._reduceLabel()).setColor(this._reduceColor())
     this._shakeBtn.setText(this._shakeLabel()).setColor(this._shakeColor())
+    this._contrastBtn.setText(this._contrastLabel()).setColor(this._contrastColor())
     this._container.setVisible(true)
   }
 
