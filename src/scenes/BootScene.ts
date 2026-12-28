@@ -32,6 +32,8 @@ export class BootScene extends Phaser.Scene {
     this.load.image(KEYS.SEGURANCA, 'sprites/seguranca.png')
     this.load.image(KEYS.PORTEIRO,    'sprites/porteiro.png')
     this.load.image(KEYS.ZELADOR_BOSS, 'sprites/zelador-boss.png')
+    // VFX pixel-art (12 frames 66×79, grade 4×3) — impacto "bonk" ao derrotar inimigo
+    this.load.spritesheet(KEYS.VFX_BONK, 'sprites/vfx/bonk-impact-stars.png', { frameWidth: 66, frameHeight: 79 })
     // ASPIRADOR / DRONE / SEGURANCA_MOTO / ZELADOR: arte 100% procedural em create()
     // (desenhada com Graphics). Sem PNGs no disco → nada a carregar aqui.
   }
@@ -46,6 +48,16 @@ export class BootScene extends Phaser.Scene {
       this.anims.create({ key: `${prefix}_idle`, frames: this.anims.generateFrameNumbers(texKey, { start: 0, end: 1 }),  frameRate: 4,  repeat: -1 })
       this.anims.create({ key: `${prefix}_walk`, frames: this.anims.generateFrameNumbers(texKey, { start: 2, end: 5 }),  frameRate: 8,  repeat: -1 })
       this.anims.create({ key: `${prefix}_run`,  frames: this.anims.generateFrameNumbers(texKey, { start: 6, end: 9 }),  frameRate: 12, repeat: -1 })
+    }
+
+    // VFX "bonk" (one-shot) — só se o spritesheet carregou (senão o burst procedural cobre)
+    if (this.textures.exists(KEYS.VFX_BONK)) {
+      this.anims.create({
+        key: KEYS.VFX_BONK,
+        frames: this.anims.generateFrameNumbers(KEYS.VFX_BONK, { start: 0, end: 11 }),
+        frameRate: 16,
+        repeat: 0,
+      })
     }
 
     // ── Graphics textures ──────────────────────────────────────────────────────

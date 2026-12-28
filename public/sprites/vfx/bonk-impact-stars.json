@@ -1,0 +1,339 @@
+{
+ "frames": [
+  {
+   "filename": "bonk-impact-stars 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 1.png",
+   "frame": {
+    "x": 66,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 2.png",
+   "frame": {
+    "x": 132,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 3.png",
+   "frame": {
+    "x": 198,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 4.png",
+   "frame": {
+    "x": 0,
+    "y": 79,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 5.png",
+   "frame": {
+    "x": 66,
+    "y": 79,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 6.png",
+   "frame": {
+    "x": 132,
+    "y": 79,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 7.png",
+   "frame": {
+    "x": 198,
+    "y": 79,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 8.png",
+   "frame": {
+    "x": 0,
+    "y": 158,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 9.png",
+   "frame": {
+    "x": 66,
+    "y": 158,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 10.png",
+   "frame": {
+    "x": 132,
+    "y": 158,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  },
+  {
+   "filename": "bonk-impact-stars 11.png",
+   "frame": {
+    "x": 198,
+    "y": 158,
+    "w": 66,
+    "h": 79
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 66,
+    "h": 79
+   },
+   "sourceSize": {
+    "w": 66,
+    "h": 79
+   },
+   "pivot": {
+    "x": 0.5,
+    "y": 0.379746835443038
+   },
+   "duration": 63
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "bonk-impact-stars.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 264,
+   "h": 237
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 33,
+   "y": 30
+  },
+  "frameTags": [
+   {
+    "name": "bonk-impact-stars",
+    "from": 0,
+    "to": 11,
+    "direction": "forward"
+   }
+  ]
+ }
+}

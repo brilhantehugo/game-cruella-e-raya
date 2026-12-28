@@ -54,6 +54,23 @@ export class EffectsManager {
   /** Burst de partículas laranja/amarelas ao matar inimigo */
   enemyDeathBurst(x: number, y: number): void {
     this._burst(x, y, 6, [0xff6600, 0xffaa00, 0xffdd00], 20, 50, 3, 7, 250)
+    this.bonkImpact(x, y)
+  }
+
+  /**
+   * VFX pixel-art "bonk" (flash dourado + estrelas) ao derrotar um inimigo.
+   * Spritesheet gerado pelo Pixel Lab (vfx_workbench). Degrada sem erro se o
+   * asset/anim não existir — o burst procedural já cobre o feedback.
+   */
+  bonkImpact(x: number, y: number): void {
+    if (!this.scene.textures.exists(KEYS.VFX_BONK)) return
+    if (!this.scene.anims.exists(KEYS.VFX_BONK)) return
+    // Âncora do efeito em (33,30) no frame 66×79 → origin (0.5, 0.38)
+    const spr = this.scene.add.sprite(x, y, KEYS.VFX_BONK, 0)
+    spr.setOrigin(0.5, 30 / 79)
+    spr.setDepth(EffectsManager.PARTICLE_DEPTH + 1)
+    spr.play(KEYS.VFX_BONK)
+    spr.once('animationcomplete', () => spr.destroy())
   }
 
   /** 4 partículas amarelas ao coletar bone regular */

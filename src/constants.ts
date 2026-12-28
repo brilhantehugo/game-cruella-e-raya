@@ -146,6 +146,8 @@ export const KEYS = {
   PORTEIRO:       'porteiro',
   SEGURANCA_MOTO: 'seguranca_moto',
   CHAVE:        'chave',
+  // VFX pixel-art (spritesheet gerado pelo Pixel Lab vfx_workbench)
+  VFX_BONK:     'vfx_bonk',
   // NB: não há chaves de áudio — a BGM é sintetizada em runtime (SoundManager).
 } as const
 
