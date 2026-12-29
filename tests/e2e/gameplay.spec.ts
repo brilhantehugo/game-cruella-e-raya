@@ -1,19 +1,26 @@
 import { test, expect, Page } from '@playwright/test'
 
+/**
+ * Ruído de ambiente do Chromium headless (swiftshader/sem codec de áudio),
+ * não erros do jogo. Filtramos para o smoke test não dar falso-positivo.
+ */
+function isBenign(text: string): boolean {
+  return (
+    text.includes('decoding audio') ||
+    text.includes('Failed to process file') ||
+    text.includes('Unable to decode audio') ||
+    text.includes('Framebuffer') ||      // WebGL em headless/swiftshader
+    text.includes('WebGL')
+  )
+}
+
 async function collectErrors(page: Page): Promise<string[]> {
   const errors: string[] = []
   page.on('console', msg => {
-    if (msg.type() === 'error') {
-      const text = msg.text()
-      // Audio decoding errors are expected in headless Chromium (no audio codec support)
-      if (text.includes('decoding audio') || text.includes('Failed to process file') || text.includes('Unable to decode audio')) return
-      errors.push(text)
-    }
+    if (msg.type() === 'error' && !isBenign(msg.text())) errors.push(msg.text())
   })
   page.on('pageerror', err => {
-    // Audio decoding errors are expected in headless Chromium (no audio codec support)
-    if (err.message.includes('decoding audio') || err.message.includes('Failed to process file') || err.message.includes('Unable to decode audio')) return
-    errors.push(err.message)
+    if (!isBenign(err.message)) errors.push(err.message)
   })
   return errors
 }
@@ -48,13 +55,15 @@ test('gameplay smoke — boot → movimento → ataque → troca', async ({ page
   await page.keyboard.up('ArrowRight')
   await screenshot(page, '04-player-movendo')
 
-  // 5. Atacar
+  // 5. Pular (ESPAÇO = pulo duplo) e usar habilidade (SHIFT = dash/latido)
   await page.keyboard.press('Space')
+  await page.waitForTimeout(300)
+  await page.keyboard.press('Shift')
   await page.waitForTimeout(500)
-  await screenshot(page, '05-ataque')
+  await screenshot(page, '05-pulo-habilidade')
 
-  // 6. Trocar personagem (tecla S)
-  await page.keyboard.press('KeyS')
+  // 6. Trocar personagem (TAB = troca Raya ↔ Cruella)
+  await page.keyboard.press('Tab')
   await page.waitForTimeout(500)
   await screenshot(page, '06-troca-personagem')
 
